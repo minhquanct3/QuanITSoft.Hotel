@@ -1,0 +1,51 @@
+<Window x:Class="QuanITSoft.Hotel.Desktop.Views.ChangeRoomDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đổi phòng"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="400"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource CardBackgroundBrush}">
+
+    <StackPanel Margin="22">
+        <TextBlock Text="Đổi phòng đang thuê"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource PrimaryTextBrush}"
+                   Margin="0,0,0,14" />
+
+        <TextBlock Text="Chọn phòng đang có khách*"
+                   Foreground="{StaticResource SecondaryTextBrush}"
+                   FontSize="12.5"
+                   Margin="0,0,0,5" />
+        <ComboBox x:Name="FromRoomComboBox"
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="Id"
+                  Padding="8,6"
+                  Margin="0,0,0,14" />
+
+        <TextBlock Text="Chuyển tới phòng trống*"
+                   Foreground="{StaticResource SecondaryTextBrush}"
+                   FontSize="12.5"
+                   Margin="0,0,0,5" />
+        <ComboBox x:Name="ToRoomComboBox"
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="Id"
+                  Padding="8,6"
+                  Margin="0,0,0,18" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Đóng"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    IsCancel="True"
+                    Margin="0,0,8,0"
+                    Click="OnCancelClick" />
+            <Button Content="Cập nhật"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    IsDefault="True"
+                    Click="OnConfirmClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,7 +1,7 @@
-using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using QuanITSoft.Hotel.Application;
-using QuanITSoft.Hotel.Application.DTOs.Rooms;
+using QuanITSoft.Hotel.Application.DTOs.Products;
+using QuanITSoft.Hotel.Application.DTOs.StayBook;
 using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Infrastructure;
 using QuanITSoft.Hotel.Infrastructure.Data;
@@ -10,7 +10,7 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var dbPath = args.Length > 0 ? args[0] : null;
 
-Console.WriteLine("=== KIỂM TRA DI + SQLITE + DAPPER + ĐĂNG NHẬP + TỔNG QUAN + THIẾT LẬP ===");
+Console.WriteLine("=== KIỂM TRA 3 MODULE MỚI: DỊCH VỤ + SỔ LƯU TRÚ + ĐỔI MẬT KHẨU ===");
 
 var services = new ServiceCollection();
 services.AddApplication();
@@ -23,75 +23,56 @@ using var serviceProvider = services.BuildServiceProvider(
         ValidateOnBuild = true
     });
 
-var options = serviceProvider.GetRequiredService<DatabaseOptions>();
 var initializer = serviceProvider.GetRequiredService<DatabaseInitializer>();
+var productService = serviceProvider.GetRequiredService<IProductService>();
+var noteBookService = serviceProvider.GetRequiredService<INoteBookService>();
 var authService = serviceProvider.GetRequiredService<IAuthService>();
-var billService = serviceProvider.GetRequiredService<IBillService>();
-var roomTypeService = serviceProvider.GetRequiredService<IRoomTypeService>();
-var roomService = serviceProvider.GetRequiredService<IRoomService>();
 
 await initializer.InitializeAsync();
-Console.WriteLine($"Database: {options.DatabasePath}");
-Console.WriteLine($"SQLite Version: {await initializer.GetSqliteVersionAsync()}");
 
-// 1. Auth check
-var adminOk = await authService.LoginAsync("admin", "123456");
-var levanOk = await authService.LoginAsync("levan", "123456");
-if (!adminOk.Succeeded || !levanOk.Succeeded)
-{
-    Console.Error.WriteLine("KIỂM TRA ĐĂNG NHẬP THẤT BẠI!");
-    return 1;
-}
+// 1. Dịch vụ (Products + Units)
+var units = await productService.GetUnitsAsync();
+Console.WriteLine($"Đơn vị tính hiện có: {units.Count} ({string.Join(", ", units.Select(u => u.Name))})");
 
-// 2. RoomTypes check
-var roomTypes = await roomTypeService.GetAllAsync();
-Console.WriteLine($"RoomTypes hiện có: {roomTypes.Count} loại ({string.Join(", ", roomTypes.Select(r => r.Name))})");
-if (roomTypes.Count < 2)
-{
-    Console.Error.WriteLine("KIỂM TRA ROOMTYPES THẤT BẠI!");
-    return 1;
-}
+var blockSystemDelete = await productService.DeleteAsync(1, "admin");
+Console.WriteLine($"Bảo vệ không cho xóa Tiền giờ (ID=1): Succeeded={blockSystemDelete.Succeeded} ({blockSystemDelete.Message})");
+if (blockSystemDelete.Succeeded) return 1;
 
-var firstType = roomTypes[0];
-var updateTypeResult = await roomTypeService.UpdateAsync(new UpdateRoomTypeRequest(
-    firstType.Id,
-    firstType.FirstTime,
-    firstType.NextHour,
-    firstType.FullDay,
-    firstType.FullDayDoi,
-    firstType.SurchargeHour,
-    firstType.SurchargeHourDoi,
-    firstType.RoundingTime,
-    firstType.Note));
-Console.WriteLine($"Update RoomType: {updateTypeResult.Succeeded} - {updateTypeResult.Message}");
+var addProduct = await productService.AddAsync(new SaveProductRequest(0, "Nước suối Test", 2, "Chai", 5000, 10000, "Test tự động", "admin"));
+var products = await productService.GetListAsync("Nước suối Test");
+var added = products.FirstOrDefault();
+if (!addProduct.Succeeded || added is null) return 1;
 
-// 3. Rooms CRUD check
-var addRoomResult = await roomService.AddAsync(new SaveRoomRequest(0, "Phòng Test 999", 2, "Kiểm thử tự động", "admin"));
-Console.WriteLine($"Add Room: {addRoomResult.Succeeded} - {addRoomResult.Message}");
+var updateProduct = await productService.UpdateAsync(new SaveProductRequest(added.Id, "Nước suối Test 500ml", 2, "Chai", 5000, 12000, "Đã cập nhật", "admin"));
+var deleteProduct = await productService.DeleteAsync(added.Id, "admin");
+Console.WriteLine($"Dịch vụ CRUD: Add={addProduct.Succeeded}, Update={updateProduct.Succeeded}, Delete={deleteProduct.Succeeded}");
+if (!updateProduct.Succeeded || !deleteProduct.Succeeded) return 1;
 
-var rooms = await roomService.GetListAsync("Test 999");
-var createdRoom = rooms.FirstOrDefault();
-if (createdRoom is null || createdRoom.FType != 2)
-{
-    Console.Error.WriteLine("KIỂM TRA ADD ROOM THẤT BẠI!");
-    return 1;
-}
-
-var updateRoomResult = await roomService.UpdateAsync(new SaveRoomRequest(createdRoom.Id, "Phòng Test 999B", 1, "Đã cập nhật", "admin"));
-var deleteRoomResult = await roomService.DeleteAsync(createdRoom.Id, "admin");
-Console.WriteLine($"Update Room: {updateRoomResult.Succeeded} | Delete Room: {deleteRoomResult.Succeeded}");
-
-// 4. Overview Bills check
+// 2. Sổ lưu trú (NoteBooks)
 var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 var monthEnd = monthStart.AddMonths(1).AddDays(-1);
-var queryResult = await billService.GetPaidBillsAsync(monthStart, monthEnd, null, 1, 10);
-Console.WriteLine($"Tổng quan tháng này: {queryResult.TotalCount} hóa đơn | Doanh thu: {queryResult.TotalRevenue:N0} đ");
+var stayList = await noteBookService.GetListAsync(monthStart, monthEnd, null, 1, 10);
+Console.WriteLine($"Sổ lưu trú tháng này: {stayList.TotalCount} dòng");
 
-if (!updateTypeResult.Succeeded || !addRoomResult.Succeeded || !updateRoomResult.Succeeded || !deleteRoomResult.Succeeded)
+if (stayList.Items.Count > 0)
 {
-    Console.Error.WriteLine("KIỂM TRA THẤT BẠI!");
-    return 1;
+    var first = stayList.Items[0];
+    var updateStay = await noteBookService.UpdateAsync(new UpdateStayBookRequest(
+        first.Id, "Nguyễn Văn A", "Nam", "1992", "Việt Nam", "092092001234", "Cần Thơ", "Đã cập nhật CCCD", "levan"));
+    Console.WriteLine($"Cập nhật Sổ lưu trú #{first.Id}: {updateStay.Succeeded} ({updateStay.Message})");
+    if (!updateStay.Succeeded) return 1;
 }
 
-Console.WriteLine("KẾT QUẢ: Toàn bộ kiểm tra Đăng nhập + Tổng quan + Thiết lập tiền giờ + Thiết lập phòng đều THÀNH CÔNG!");
+// 3. Đổi mật khẩu (PBKDF2)
+var wrongCurrent = await authService.ChangePasswordAsync("levan", "sai-mk", "654321", "654321");
+Console.WriteLine($"Đổi MK sai mật khẩu cũ: Succeeded={wrongCurrent.Succeeded} ({wrongCurrent.Message})");
+if (wrongCurrent.Succeeded) return 1;
+
+var changeOk = await authService.ChangePasswordAsync("levan", "123456", "654321", "654321");
+var loginNew = await authService.LoginAsync("levan", "654321");
+var restoreOk = await authService.ChangePasswordAsync("levan", "654321", "123456", "123456");
+Console.WriteLine($"Đổi MK & đăng nhập lại: Change={changeOk.Succeeded}, LoginNew={loginNew.Succeeded}, Restore={restoreOk.Succeeded}");
+if (!changeOk.Succeeded || !loginNew.Succeeded || !restoreOk.Succeeded) return 1;
+
+Console.WriteLine("KẾT QUẢ: Toàn bộ kiểm tra Dịch vụ + Sổ lưu trú + Đổi mật khẩu đều THÀNH CÔNG!");
 return 0;

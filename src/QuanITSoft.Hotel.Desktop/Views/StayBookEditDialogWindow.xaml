@@ -1,0 +1,77 @@
+<Window x:Class="QuanITSoft.Hotel.Desktop.Views.StayBookEditDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thông tin lưu trú"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="580"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource CardBackgroundBrush}">
+
+    <StackPanel Margin="22">
+        <TextBlock Text="Cập nhật thông tin khách lưu trú"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource PrimaryTextBrush}"
+                   Margin="0,0,0,14" />
+
+        <UniformGrid Columns="2" Margin="0,0,0,12">
+            <StackPanel Margin="0,0,12,10">
+                <TextBlock Text="Phòng" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="RoomNameTextBox" IsReadOnly="True" Background="#F8FAFC" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Họ và tên" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="CusNameTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,12,10">
+                <TextBlock Text="Giới tính" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <ComboBox x:Name="SexComboBox" IsEditable="True" Padding="8,5">
+                    <ComboBoxItem Content="Nam" />
+                    <ComboBoxItem Content="Nữ" />
+                    <ComboBoxItem Content="Khác" />
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Năm sinh" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="BornTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,12,10">
+                <TextBlock Text="Quốc tịch" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="NationalityTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Số CCCD / Hộ chiếu" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="CardNumberTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Địa chỉ" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="AddressTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock Text="Ghi chú" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" Margin="0,0,0,4" />
+                <TextBox x:Name="NoteTextBox" Padding="8,6" BorderBrush="{StaticResource CardBorderBrush}" />
+            </StackPanel>
+        </UniformGrid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Đóng"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    IsCancel="True"
+                    Margin="0,0,8,0"
+                    Click="OnCancelClick" />
+            <Button Content="Cập nhật"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    IsDefault="True"
+                    Click="OnSaveClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

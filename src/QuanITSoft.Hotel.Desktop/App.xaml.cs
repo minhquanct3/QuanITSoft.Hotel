@@ -100,8 +100,11 @@ public partial class App : System.Windows.Application
         // ViewModels
         services.AddTransient<LoginViewModel>();
         services.AddSingleton<OverviewViewModel>();
+        services.AddSingleton<BookingViewModel>();
+        services.AddSingleton<StayBookViewModel>();
         services.AddSingleton<HourlyRateSetupViewModel>();
         services.AddSingleton<RoomSetupViewModel>();
+        services.AddSingleton<ServiceSetupViewModel>();
         services.AddSingleton<MainViewModel>();
 
         // Views

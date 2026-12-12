@@ -333,13 +333,19 @@
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 Padding="12,6"
-                                Margin="0,0,10,0"
+                                Margin="0,0,8,0"
                                 VerticalAlignment="Center">
                             <TextBlock Text="{Binding CurrentUserSummary}"
                                        Foreground="#1E40AF"
                                        FontSize="12.5"
                                        FontWeight="SemiBold" />
                         </Border>
+
+                        <Button Content="Đổi mật khẩu"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                VerticalAlignment="Center"
+                                Margin="0,0,8,0"
+                                Command="{Binding OpenChangePasswordCommand}" />
 
                         <Button Content="Kiểm tra kết nối DB"
                                 Style="{StaticResource PrimaryButtonStyle}"

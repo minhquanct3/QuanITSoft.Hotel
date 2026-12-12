@@ -162,7 +162,11 @@ Việc đặt các Project bên trong thư mục `src/` là chuẩn và được
 - [x] **Module Thiết lập tiền giờ (`HourlyRateSetupView`) & Thiết lập phòng (`RoomSetupView`):**
   - [x] Chuẩn hóa bảng SQLite `Rooms` (bổ sung `AreaId`, `CreateDate`, `CreateBy`, `ModifiedDate`, `ModifiedBy` tự migrate an toàn trên DB cũ) và tạo bảng `RoomTypes` (kèm seed 2 loại phòng mặc định `Máy lạnh`, `Phòng quạt`, `SchemaVersion = 4`).
   - [x] Triển khai `RoomType`, `RoomTypeService`, `RoomService`, `RoomTypeRepository`, `RoomRepository` (Dapper + SQL Parameter).
-  - [x] Hoàn thiện 2 màn hình WPF MVVM `HourlyRateSetupView` và `RoomSetupView` (tìm kiếm, thêm/sửa/xóa mềm, tự khóa nút sửa/xóa khi phòng đang có khách).
+  - [x] Hoàn thiện 2 màn hình WPF MVVM `HourlyRateSetupView` và `RoomSetupView` (tìm kiếm, thêm/sửa/xóa mềm, tự khóa nút sửa/xóa khi phòng đang có khách) kèm seed 2 loại `RoomTypes` và 24 phòng `L1P1`–`L4P5` thực tế.
+- [x] **Module Đặt phòng (`BookingView` + `RoomBookingDialogWindow` + `ChangeRoomDialogWindow`):**
+  - [x] Tạo thêm bảng SQLite `Units`, `Products` (kèm dòng `Id = 1: Tiền giờ`), `NoteBooks` (`SchemaVersion = 6`).
+  - [x] Triển khai `BookingPricingCalculator` (giữ đúng 100% công thức tính tiền giờ, quá giờ, làm tròn, qua đêm vào sớm trước 21h, trả trễ sau 9h sáng, trần 250k đơn / 400k đôi, hủy phòng trong 15 phút), `BookingService` và `BookingRepository` (Dapper + SQLite Transaction).
+  - [x] Hoàn thiện sơ đồ 24 phòng (`BookingView` theo `DatPhong.cshtml`), cửa sổ chi tiết mở/cập nhật/hủy/thanh toán phòng (`RoomBookingDialogWindow` theo `DatPhongItem.cshtml`), cửa sổ **Đổi phòng** (`ChangeRoomDialogWindow`), tự động mở **Xem phiếu** (`BillPreviewWindow`) và tải lại **Tổng quan** ngay sau khi thanh toán.
 
 ### Chưa thực hiện *(Giai đoạn 2 – Các form còn lại từ dự án cũ)*
 

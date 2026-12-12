@@ -2,8 +2,11 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using QuanITSoft.Hotel.Application.DTOs.Auth;
+using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Core.Enums;
 using QuanITSoft.Hotel.Desktop.Models;
+using QuanITSoft.Hotel.Desktop.Services;
+using QuanITSoft.Hotel.Desktop.Views;
 using QuanITSoft.Hotel.Desktop.Views.Pages;
 using QuanITSoft.Hotel.Infrastructure.Data;
 using Serilog;
@@ -24,9 +27,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     private readonly DatabaseOptions _databaseOptions;
     private readonly DatabaseInitializer _databaseInitializer;
+    private readonly IAuthService _authService;
+    private readonly LoginCredentialStore _credentialStore;
     private readonly OverviewViewModel _overviewViewModel;
+    private readonly BookingViewModel _bookingViewModel;
+    private readonly StayBookViewModel _stayBookViewModel;
     private readonly HourlyRateSetupViewModel _hourlyRateSetupViewModel;
     private readonly RoomSetupViewModel _roomSetupViewModel;
+    private readonly ServiceSetupViewModel _serviceSetupViewModel;
 
     [ObservableProperty]
     private string _windowTitle = "Lê Vân Hotel - Quản lý Khách sạn & Nhà nghỉ";
@@ -108,22 +116,43 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel(
         DatabaseOptions databaseOptions,
         DatabaseInitializer databaseInitializer,
+        IAuthService authService,
+        LoginCredentialStore credentialStore,
         OverviewViewModel overviewViewModel,
+        BookingViewModel bookingViewModel,
+        StayBookViewModel stayBookViewModel,
         HourlyRateSetupViewModel hourlyRateSetupViewModel,
-        RoomSetupViewModel roomSetupViewModel)
+        RoomSetupViewModel roomSetupViewModel,
+        ServiceSetupViewModel serviceSetupViewModel)
     {
         ArgumentNullException.ThrowIfNull(databaseOptions);
         ArgumentNullException.ThrowIfNull(databaseInitializer);
+        ArgumentNullException.ThrowIfNull(authService);
+        ArgumentNullException.ThrowIfNull(credentialStore);
         ArgumentNullException.ThrowIfNull(overviewViewModel);
+        ArgumentNullException.ThrowIfNull(bookingViewModel);
+        ArgumentNullException.ThrowIfNull(stayBookViewModel);
         ArgumentNullException.ThrowIfNull(hourlyRateSetupViewModel);
         ArgumentNullException.ThrowIfNull(roomSetupViewModel);
+        ArgumentNullException.ThrowIfNull(serviceSetupViewModel);
 
         _databaseOptions = databaseOptions;
         _databaseInitializer = databaseInitializer;
+        _authService = authService;
+        _credentialStore = credentialStore;
         _overviewViewModel = overviewViewModel;
+        _bookingViewModel = bookingViewModel;
+        _stayBookViewModel = stayBookViewModel;
         _hourlyRateSetupViewModel = hourlyRateSetupViewModel;
         _roomSetupViewModel = roomSetupViewModel;
+        _serviceSetupViewModel = serviceSetupViewModel;
         _databasePath = _databaseOptions.DatabasePath;
+
+        _bookingViewModel.BillPaidAsync += async () =>
+        {
+            await _overviewViewModel.LoadAsync();
+            await _stayBookViewModel.LoadAsync();
+        };
 
         OpenOrFocusTab("Overview");
     }
@@ -153,7 +182,10 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentUserUsername = user.Username;
         CurrentUserRoleName = user.RoleDisplayName;
         IsAdmin = user.Role == UserRole.Admin;
+        _bookingViewModel.ActorUsername = user.Username;
+        _stayBookViewModel.ActorUsername = user.Username;
         _roomSetupViewModel.ActorUsername = user.Username;
+        _serviceSetupViewModel.ActorUsername = user.Username;
 
         if (!IsAdmin)
         {
@@ -280,20 +312,8 @@ public sealed partial class MainViewModel : ObservableObject
                 Content = new OverviewView { DataContext = _overviewViewModel },
                 CanClose = false
             },
-            "Booking" => new WorkspaceTabItem
-            {
-                Key = "Booking",
-                Title = "Đặt phòng",
-                Description = "Quản lý sơ đồ phòng, nhận phòng (Check-in), thêm dịch vụ và trả phòng (Check-out).",
-                Content = new BookingView()
-            },
-            "StayBook" => new WorkspaceTabItem
-            {
-                Key = "StayBook",
-                Title = "Sổ lưu trú",
-                Description = "Tra cứu và theo dõi lịch sử lưu trú của khách hàng theo khoảng thời gian.",
-                Content = new StayBookView()
-            },
+            "Booking" => CreateBookingTab(),
+            "StayBook" => CreateStayBookTab(),
             "CashVoucher" => new WorkspaceTabItem
             {
                 Key = "CashVoucher",
@@ -303,14 +323,32 @@ public sealed partial class MainViewModel : ObservableObject
             },
             "HourlyRateSetup" => CreateHourlyRateTab(),
             "RoomSetup" => CreateRoomSetupTab(),
-            "ServiceSetup" => new WorkspaceTabItem
-            {
-                Key = "ServiceSetup",
-                Title = "Dịch vụ",
-                Description = "Quản lý danh mục dịch vụ, nước uống, đồ ăn và đơn giá phụ thu.",
-                Content = new ServiceSetupView()
-            },
+            "ServiceSetup" => CreateServiceSetupTab(),
             _ => null
+        };
+    }
+
+    private WorkspaceTabItem CreateBookingTab()
+    {
+        _ = _bookingViewModel.LoadAsync();
+        return new WorkspaceTabItem
+        {
+            Key = "Booking",
+            Title = "Đặt phòng",
+            Description = "Sơ đồ phòng trực quan: nhận phòng, đổi phòng, thêm dịch vụ và tính giờ thanh toán.",
+            Content = new BookingView { DataContext = _bookingViewModel }
+        };
+    }
+
+    private WorkspaceTabItem CreateStayBookTab()
+    {
+        _ = _stayBookViewModel.LoadAsync();
+        return new WorkspaceTabItem
+        {
+            Key = "StayBook",
+            Title = "Sổ lưu trú",
+            Description = "Tra cứu và cập nhật thông tin khách lưu trú (họ tên, CCCD, địa chỉ, thời gian).",
+            Content = new StayBookView { DataContext = _stayBookViewModel }
         };
     }
 
@@ -336,6 +374,38 @@ public sealed partial class MainViewModel : ObservableObject
             Description = "Quản lý danh sách phòng đơn / phòng đôi và tình trạng hoạt động.",
             Content = new RoomSetupView { DataContext = _roomSetupViewModel }
         };
+    }
+
+    private WorkspaceTabItem CreateServiceSetupTab()
+    {
+        _ = _serviceSetupViewModel.LoadAsync();
+        return new WorkspaceTabItem
+        {
+            Key = "ServiceSetup",
+            Title = "Dịch vụ",
+            Description = "Quản lý danh mục dịch vụ, nước uống, đồ ăn và đơn giá bán.",
+            Content = new ServiceSetupView { DataContext = _serviceSetupViewModel }
+        };
+    }
+
+    [RelayCommand]
+    private void OpenChangePassword()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentUserUsername))
+        {
+            return;
+        }
+
+        var dialog = new ChangePasswordWindow(
+            _authService,
+            _credentialStore,
+            CurrentUserUsername,
+            CurrentUserFullName)
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+
+        dialog.ShowDialog();
     }
 
     [RelayCommand]

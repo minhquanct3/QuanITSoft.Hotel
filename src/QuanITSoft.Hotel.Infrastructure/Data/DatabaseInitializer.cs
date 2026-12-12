@@ -131,7 +131,55 @@ public sealed class DatabaseInitializer
                 FOREIGN KEY (BillId) REFERENCES Bills(Id)
             );
 
+            CREATE TABLE IF NOT EXISTS Units (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                IsCancel INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS Products (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                PriceInput REAL NOT NULL DEFAULT 0,
+                PriceOutput REAL NOT NULL DEFAULT 0,
+                UnitId INTEGER NULL,
+                UnitName TEXT NULL,
+                Note TEXT NULL,
+                IsCancel INTEGER NOT NULL DEFAULT 0,
+                CreateDate TEXT NULL,
+                CreateBy TEXT NULL,
+                ModifiedDate TEXT NULL,
+                ModifiedBy TEXT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS NoteBooks (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                BillId INTEGER NULL,
+                CusName TEXT NULL,
+                Sex TEXT NULL,
+                Born TEXT NULL,
+                Nationality TEXT NULL,
+                CardNumber TEXT NULL,
+                Address TEXT NULL,
+                MotoNumber TEXT NULL,
+                DateInput TEXT NULL,
+                DateOutput TEXT NULL,
+                RoomId INTEGER NULL,
+                RoomName TEXT NULL,
+                RoomTypeId INTEGER NULL,
+                RoomTypeName TEXT NULL,
+                Note TEXT NULL,
+                CreateDate TEXT NOT NULL,
+                CreateBy TEXT NULL,
+                ModifiedDate TEXT NULL,
+                ModifiedBy TEXT NULL,
+                FOREIGN KEY (BillId) REFERENCES Bills(Id)
+            );
+
             CREATE INDEX IF NOT EXISTS IX_Rooms_IsCancel_Name ON Rooms(IsCancel, Name);
+            CREATE INDEX IF NOT EXISTS IX_Products_IsCancel_Name ON Products(IsCancel, Name);
+            CREATE INDEX IF NOT EXISTS IX_NoteBooks_BillId ON NoteBooks(BillId);
+            CREATE INDEX IF NOT EXISTS IX_NoteBooks_DateInput ON NoteBooks(DateInput);
             CREATE INDEX IF NOT EXISTS IX_Bills_Status_DateInput ON Bills(Status, DateInput);
             CREATE INDEX IF NOT EXISTS IX_Bills_DateOutput ON Bills(DateOutput);
             CREATE INDEX IF NOT EXISTS IX_BillDetails_BillId_Active ON BillDetails(BillId, Active);
@@ -163,13 +211,14 @@ public sealed class DatabaseInitializer
         await connection.ExecuteAsync(
             new CommandDefinition(
                 upsertMetadataSql,
-                new { Key = "SchemaVersion", Value = "5", UpdatedAt = now },
+                new { Key = "SchemaVersion", Value = "6", UpdatedAt = now },
                 cancellationToken: cancellationToken))
             .ConfigureAwait(false);
 
         await SeedDefaultUsersAsync(connection, now, cancellationToken).ConfigureAwait(false);
         await SeedDefaultRoomTypesAsync(connection, now, cancellationToken).ConfigureAwait(false);
         await SeedDefaultRoomsAsync(connection, now, cancellationToken).ConfigureAwait(false);
+        await SeedDefaultUnitsAndHourlyProductAsync(connection, now, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<string> GetSqliteVersionAsync(CancellationToken cancellationToken = default)
@@ -414,6 +463,56 @@ public sealed class DatabaseInitializer
                 new { Key = markerKey, UpdatedAt = now },
                 cancellationToken: cancellationToken))
             .ConfigureAwait(false);
+    }
+
+    private static async Task SeedDefaultUnitsAndHourlyProductAsync(
+        IDbConnection connection,
+        string now,
+        CancellationToken cancellationToken)
+    {
+        var unitCount = await connection.ExecuteScalarAsync<long>(
+            new CommandDefinition("SELECT COUNT(1) FROM Units;", cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        if (unitCount == 0)
+        {
+            const string insertUnitsSql = """
+                INSERT INTO Units (Id, Name, IsCancel)
+                VALUES
+                    (1, 'Giờ', 0),
+                    (2, 'Chai', 0),
+                    (3, 'Lon', 0),
+                    (4, 'Gói', 0),
+                    (5, 'Ly', 0);
+                """;
+
+            await connection.ExecuteAsync(
+                new CommandDefinition(insertUnitsSql, cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+        }
+
+        var hourlyProductExists = await connection.ExecuteScalarAsync<long>(
+            new CommandDefinition("SELECT COUNT(1) FROM Products WHERE Id = 1;", cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        if (hourlyProductExists == 0)
+        {
+            const string insertHourlyProductSql = """
+                INSERT INTO Products (
+                    Id, Name, PriceInput, PriceOutput, UnitId, UnitName, Note, IsCancel, CreateDate, CreateBy
+                )
+                VALUES (
+                    1, 'Tiền giờ', 0, 0, 1, 'Giờ', 'Dịch vụ tính tiền phòng mặc định', 0, @CreateDate, 'system'
+                );
+                """;
+
+            await connection.ExecuteAsync(
+                new CommandDefinition(
+                    insertHourlyProductSql,
+                    new { CreateDate = now },
+                    cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+        }
     }
 
     private async Task SeedDefaultUsersAsync(

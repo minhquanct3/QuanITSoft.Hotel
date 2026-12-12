@@ -1,0 +1,379 @@
+<Window x:Class="QuanITSoft.Hotel.Desktop.Views.RoomBookingDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding HeaderTitle}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1040"
+        Height="680"
+        MinWidth="900"
+        MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackgroundBrush}">
+
+    <DockPanel LastChildFill="True" Margin="16">
+        <!-- Top Info Header -->
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource CardBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16,12"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{Binding HeaderTitle}"
+                           Foreground="#EA580C"
+                           FontSize="16.5"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ServiceCountText, StringFormat='Dịch vụ: {0}'}"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           FontStyle="Italic"
+                           FontSize="13"
+                           VerticalAlignment="Center"
+                           Margin="16,0" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Nhận phòng:" Foreground="{StaticResource SecondaryTextBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox Text="{Binding DateInputText}" IsReadOnly="True" Width="92" Padding="6,4" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" Margin="0,0,6,0" />
+                    <TextBox Text="{Binding TimeInputText}" IsReadOnly="True" Width="78" Padding="6,4" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Error Banner -->
+        <Border DockPanel.Dock="Top"
+                Background="#FEF2F2"
+                BorderBrush="#FECACA"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12,8"
+                Margin="0,0,0,10"
+                Visibility="{Binding HasErrorMessage, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#B91C1C"
+                       FontSize="12.5"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Bottom Action Buttons -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{StaticResource CardBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10"
+                Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Đóng"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Command="{Binding CloseCommand}"
+                        Margin="0,0,8,0" />
+
+                <Button Content="Hủy phòng"
+                        Padding="14,8"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        Background="#DC2626"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Margin="0,0,8,0"
+                        Visibility="{Binding IsOpenRoomMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding CancelBillCommand}" />
+
+                <Button Content="Lưu mở phòng"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Visibility="{Binding IsNewRoomMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding SaveCheckInCommand}" />
+
+                <Button Content="Cập nhật"
+                        Padding="14,8"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        Background="#16A34A"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Margin="0,0,8,0"
+                        Visibility="{Binding IsOpenRoomMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding UpdateBillCommand}" />
+
+                <Button Content="Tính giờ &amp; Thanh toán"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Visibility="{Binding IsOpenRoomMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding CheckOutCommand}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main 2-Column Body -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Service Products Grid -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource CardBackgroundBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Chọn nhanh dịch vụ / nước uống"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryTextBrush}"
+                               Margin="0,0,0,10" />
+
+                    <Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding ServiceProducts}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="90"
+                                                Height="64"
+                                                Margin="0,0,6,6"
+                                                Padding="6"
+                                                Background="#16A34A"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                ToolTip="Bấm để thêm vào hóa đơn"
+                                                Command="{Binding DataContext.AddServiceProductCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           TextAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding PriceOutputText}"
+                                                           FontSize="11"
+                                                           Foreground="#DCFCE7"
+                                                           TextAlignment="Center"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <TextBlock Text="Chưa có món dịch vụ nào. Bạn có thể thêm ở mục Thiết Lập → Dịch vụ."
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Margin="12"
+                                   Visibility="{Binding HasNoServices, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- Right Column: Tour/RoomType + Detail Table + Totals -->
+            <Border Grid.Column="2"
+                    Background="{StaticResource CardBackgroundBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16">
+                <DockPanel LastChildFill="True">
+                    <!-- Top Radios: Tour & RoomType -->
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton GroupName="TourGroup"
+                                         IsChecked="{Binding IsHourlyTour}"
+                                         Content="GHI TÍNH GIỜ"
+                                         FontSize="14.5"
+                                         FontWeight="Bold"
+                                         FontStyle="Italic"
+                                         Foreground="#2563EB"
+                                         VerticalContentAlignment="Center"
+                                         Margin="0,0,24,0"
+                                         Cursor="Hand" />
+
+                            <RadioButton GroupName="TourGroup"
+                                         IsChecked="{Binding IsOvernightTour}"
+                                         Content="QUA ĐÊM"
+                                         FontSize="14.5"
+                                         FontWeight="Bold"
+                                         FontStyle="Italic"
+                                         Foreground="#EA580C"
+                                         VerticalContentAlignment="Center"
+                                         Cursor="Hand" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <RadioButton GroupName="RoomTypeGroup"
+                                         IsChecked="{Binding IsAirConRoom}"
+                                         Content="Phòng Lạnh"
+                                         FontSize="12.5"
+                                         FontWeight="SemiBold"
+                                         Foreground="{StaticResource PrimaryTextBrush}"
+                                         Margin="0,0,14,0"
+                                         Cursor="Hand" />
+                            <RadioButton GroupName="RoomTypeGroup"
+                                         IsChecked="{Binding IsFanRoom}"
+                                         Content="Phòng Quạt"
+                                         FontSize="12.5"
+                                         FontWeight="SemiBold"
+                                         Foreground="{StaticResource PrimaryTextBrush}"
+                                         Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Bottom Summary + Moto/Note -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Grid.Column="0">
+                                <TextBlock Text="Tổng thành tiền" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding TotalText}" IsReadOnly="True" Background="#F8FAFC" Padding="8,5" FontWeight="SemiBold" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="0" Grid.Column="2">
+                                <TextBlock Text="Phụ thu (VNĐ)" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding PhuThuInput, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="0" Grid.Column="4">
+                                <TextBlock Text="Giảm giá (VNĐ)" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding SaleOffInput, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0">
+                                <TextBlock Text="Tổng cộng" FontSize="11.5" Foreground="#DC2626" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding PaymenText}" IsReadOnly="True" Background="#FEF2F2" Foreground="#DC2626" FontWeight="Bold" Padding="8,5" BorderBrush="#FECACA" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="Thu trước (VNĐ)" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding PrePaymenInput, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="4">
+                                <TextBlock Text="Còn phải thu" FontSize="11.5" Foreground="#15803D" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding HasPaymenText}" IsReadOnly="True" Background="#DCFCE7" Foreground="#15803D" FontWeight="Bold" Padding="8,5" BorderBrush="#86EFAC" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="1.6*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Số xe" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding MotoNumber, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Ghi chú" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,0,3" />
+                                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" BorderBrush="{StaticResource CardBorderBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Details DataGrid -->
+                    <DataGrid ItemsSource="{Binding Details}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E2E8F0"
+                              BorderBrush="{StaticResource CardBorderBrush}"
+                              Background="White"
+                              RowHeaderWidth="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="No." Binding="{Binding LineNo}" IsReadOnly="True" Width="42">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Dịch vụ" Binding="{Binding ProductName}" IsReadOnly="True" Width="1.3*" />
+                            <DataGridTextColumn Header="SL" Binding="{Binding QtyText}" IsReadOnly="True" Width="46">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Đơn giá" Binding="{Binding PriceOutputText}" IsReadOnly="True" Width="90">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Thành tiền" Binding="{Binding TotalText}" IsReadOnly="True" Width="98">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Ghi chú" Binding="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Width="1.4*" />
+                            <DataGridTemplateColumn Header="#" Width="46">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="✕"
+                                                Width="26"
+                                                Height="24"
+                                                Background="#DC2626"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                ToolTip="Xóa dòng"
+                                                Command="{Binding DataContext.RemoveDetailLineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

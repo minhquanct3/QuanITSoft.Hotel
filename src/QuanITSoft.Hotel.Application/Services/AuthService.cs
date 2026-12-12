@@ -1,4 +1,5 @@
 using QuanITSoft.Hotel.Application.DTOs.Auth;
+using QuanITSoft.Hotel.Application.DTOs.Common;
 using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Core.Enums;
 
@@ -71,5 +72,62 @@ public sealed class AuthService : IAuthService
             roleDisplayName);
 
         return LoginResult.Success(dto);
+    }
+
+    public async Task<OperationResult> ChangePasswordAsync(
+        string username,
+        string currentPassword,
+        string newPassword,
+        string confirmPassword,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedUsername = username?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalizedUsername))
+        {
+            return OperationResult.Fail("Không xác định được tài khoản đang đăng nhập.");
+        }
+
+        if (string.IsNullOrEmpty(currentPassword))
+        {
+            return OperationResult.Fail("Vui lòng nhập mật khẩu hiện tại.");
+        }
+
+        if (string.IsNullOrWhiteSpace(newPassword))
+        {
+            return OperationResult.Fail("Vui lòng nhập mật khẩu mới.");
+        }
+
+        if (newPassword.Length < 4)
+        {
+            return OperationResult.Fail("Mật khẩu mới phải có ít nhất 4 ký tự.");
+        }
+
+        if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+        {
+            return OperationResult.Fail("Nhập lại mật khẩu mới không trùng khớp.");
+        }
+
+        var user = await _userRepository
+            .GetByUsernameAsync(normalizedUsername, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (user is null || !user.IsActive)
+        {
+            return OperationResult.Fail("Tài khoản không tồn tại hoặc đã bị khóa.");
+        }
+
+        if (!_passwordHasher.VerifyPassword(currentPassword, user.PasswordHash))
+        {
+            return OperationResult.Fail("Mật khẩu hiện tại không đúng.");
+        }
+
+        var newHash = _passwordHasher.HashPassword(newPassword);
+        var updated = await _userRepository
+            .UpdatePasswordHashAsync(user.Id, newHash, normalizedUsername, cancellationToken)
+            .ConfigureAwait(false);
+
+        return updated
+            ? OperationResult.Success("Đổi mật khẩu thành công!")
+            : OperationResult.Fail("Cập nhật mật khẩu thất bại.");
     }
 }

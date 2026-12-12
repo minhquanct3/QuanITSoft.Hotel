@@ -51,6 +51,43 @@ public sealed class UserRepository : IUserRepository
         return row is null ? null : MapToEntity(row);
     }
 
+    public async Task<bool> UpdatePasswordHashAsync(
+        int userId,
+        string newPasswordHash,
+        string? modifiedBy,
+        CancellationToken cancellationToken = default)
+    {
+        using var connection = await _connectionFactory
+            .CreateOpenConnectionAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        const string sql = """
+            UPDATE Users
+            SET
+                PasswordHash = @PasswordHash,
+                ModifiedDate = @ModifiedDate,
+                ModifiedBy = @ModifiedBy
+            WHERE Id = @UserId;
+            """;
+
+        var modifiedDate = DateTime.UtcNow.ToString("O");
+
+        var affected = await connection.ExecuteAsync(
+            new CommandDefinition(
+                sql,
+                new
+                {
+                    UserId = userId,
+                    PasswordHash = newPasswordHash,
+                    ModifiedDate = modifiedDate,
+                    ModifiedBy = modifiedBy
+                },
+                cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        return affected > 0;
+    }
+
     private static User MapToEntity(UserRow row)
     {
         return new User
