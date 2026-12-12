@@ -1,0 +1,116 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using QuanITSoft.Hotel.Application;
+using QuanITSoft.Hotel.Desktop.ViewModels;
+using QuanITSoft.Hotel.Desktop.Views;
+using QuanITSoft.Hotel.Infrastructure;
+using QuanITSoft.Hotel.Infrastructure.Data;
+using Serilog;
+
+namespace QuanITSoft.Hotel.Desktop;
+
+public partial class App : System.Windows.Application
+{
+    private ServiceProvider? _serviceProvider;
+
+    public App()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+    }
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        ConfigureLogging();
+
+        try
+        {
+            Log.Information("Khởi động ứng dụng QuanITSoft Hotel Desktop");
+
+            var services = new ServiceCollection();
+            ConfigureServices(services);
+
+            _serviceProvider = services.BuildServiceProvider(
+                new ServiceProviderOptions
+                {
+                    ValidateScopes = true,
+                    ValidateOnBuild = true
+                });
+
+            var initializer = _serviceProvider.GetRequiredService<DatabaseInitializer>();
+            await initializer.InitializeAsync();
+            Log.Information("Khởi tạo cơ sở dữ liệu SQLite thành công");
+
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+
+            MainWindow = mainWindow;
+            mainWindow.Show();
+
+            await mainViewModel.CheckDatabaseCommand.ExecuteAsync(null);
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Lỗi nghiêm trọng khi khởi động QuanITSoft Hotel Desktop");
+            MessageBox.Show(
+                $"Không thể khởi động ứng dụng:\n{ex.Message}",
+                "QuanITSoft Hotel - Lỗi khởi động",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            Shutdown(-1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        Log.Information("Đóng ứng dụng QuanITSoft Hotel Desktop");
+        _serviceProvider?.Dispose();
+        Log.CloseAndFlush();
+        base.OnExit(e);
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddApplication();
+        services.AddInfrastructure();
+
+        // ViewModels
+        services.AddSingleton<MainViewModel>();
+
+        // Views
+        services.AddSingleton<MainWindow>();
+    }
+
+    private static void ConfigureLogging()
+    {
+        var logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
+        Directory.CreateDirectory(logDirectory);
+
+        var logFilePath = Path.Combine(logDirectory, "hotel-.log");
+
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.File(
+                path: logFilePath,
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 14,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .CreateLogger();
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Error(e.Exception, "Lỗi chưa được xử lý trên giao diện WPF");
+        MessageBox.Show(
+            $"Đã xảy ra lỗi ngoài ý muốn:\n{e.Exception.Message}",
+            "QuanITSoft Hotel - Thông báo lỗi",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+
+        e.Handled = true;
+    }
+}
