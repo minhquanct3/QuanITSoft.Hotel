@@ -20,7 +20,7 @@
                 Background="{StaticResource SidebarBackgroundBrush}"
                 Padding="26,22">
             <StackPanel>
-                <TextBlock Text="Lê Vân Hotel"
+                <TextBlock Text="Lê Vân's Hotel"
                            Foreground="White"
                            FontSize="21"
                            FontWeight="Bold" />

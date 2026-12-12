@@ -31,11 +31,11 @@
                     <StackPanel Grid.Column="0"
                                 VerticalAlignment="Center"
                                 Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <TextBlock Text="Lê Vân Hotel"
+                        <TextBlock Text="Lê Vân's Hotel"
                                    Foreground="White"
                                    FontSize="17"
                                    FontWeight="Bold" />
-                        <TextBlock Text="Quản lý Khách sạn"
+                        <TextBlock Text="Phần mềm tính tiền nhà nghỉ"
                                    Foreground="#94A3B8"
                                    FontSize="11.5"
                                    Margin="0,2,0,0" />
