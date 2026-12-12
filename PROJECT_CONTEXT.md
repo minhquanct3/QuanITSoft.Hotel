@@ -143,37 +143,33 @@ Việc đặt các Project bên trong thư mục `src/` là chuẩn và được
   - [x] Xây dựng `ViewModels/MainViewModel.cs` và khung giao diện chính `Views/MainWindow.xaml` (Sidebar điều hướng, kiểm tra kết nối SQLite trực tiếp).
   - [x] Build toàn bộ Solution (5 project) thành công với `0 Error(s), 0 Warning(s)`.
 
-- [x] **Step 6 – Git & GitHub (phần cục bộ):**
+- [x] **Step 6 – Git & GitHub:**
   - [x] Tạo `.gitignore` (chuẩn `.NET`, loại trừ `bin/`, `obj/`, `*.db`, `Logs/`).
   - [x] Tạo `README.md`.
-  - [x] Khởi tạo Git Repository (`main`) và tạo commit đầu tiên.
+  - [x] Khởi tạo Git Repository (`main`), commit và push thành công lên GitHub Private Repository (`https://github.com/minhquanct3/QuanITSoft.Hotel.git`).
 
-### Chưa thực hiện
+### Chưa thực hiện *(Giai đoạn 2 – Chức năng nghiệp vụ cốt lõi)*
 
-- [ ] Tạo GitHub Private Repository và push nhánh `main` lên GitHub.
+- [ ] **Step 7 – Thiết kế CSDL & Quản lý Loại phòng (`RoomType`) / Danh mục Phòng (`Room`).**
+- [ ] **Step 8 – Sơ đồ phòng trực quan & Nghiệp vụ Nhận phòng (`Check-in`) / Trả phòng (`Check-out`).**
+- [ ] **Step 9 – Quản lý Dịch vụ / Phụ thu & Tính tiền phòng, Hóa đơn.**
+- [ ] **Step 10 – Thống kê doanh thu cơ bản & Sao lưu / Phục hồi dữ liệu SQLite.**
 
 ## 8. Lộ trình công việc tiếp theo
 
-Tiếp tục theo đúng thứ tự:
+### Giai đoạn 1 – Nền tảng kỹ thuật *(Đã hoàn thành 100%)*
 
-### Step 3 – Database Foundation *(Đã hoàn thành)*
+- **Step 3 – Database Foundation:** Đã hoàn tất tầng nền tảng SQLite + Dapper trong `QuanITSoft.Hotel.Infrastructure/Data`.
+- **Step 4 – Dependency Injection:** Đã tạo `AddApplication()` và `AddInfrastructure()`.
+- **Step 5 – WPF Desktop:** Đã tạo `QuanITSoft.Hotel.Desktop`, cấu hình MVVM, DI, Serilog và khung giao diện chính `MainWindow`.
+- **Step 6 – Git & GitHub:** Đã khởi tạo Git, `.gitignore`, `README.md` và push nhánh `main` lên GitHub Private Repository.
 
-- Đã hoàn tất toàn bộ tầng nền tảng SQLite + Dapper trong `QuanITSoft.Hotel.Infrastructure/Data` và kiểm tra thực tế bằng `tools/QuanITSoft.Hotel.DbCheck`.
+### Giai đoạn 2 – Phát triển nghiệp vụ cốt lõi (triển khai từng bước)
 
-### Step 4 – Dependency Injection *(Đã hoàn thành)*
-
-- Đã tạo `AddApplication()` và `AddInfrastructure()` cùng mẫu Composition Root sẵn sàng dùng trực tiếp cho WPF Desktop.
-
-### Step 5 – WPF Desktop *(Đã hoàn thành)*
-
-- Đã tạo `QuanITSoft.Hotel.Desktop`, cấu hình MVVM, DI, Serilog và khung giao diện chính `MainWindow`.
-
-### Step 6 – GitHub
-
-- Khởi tạo Git Repository.
-- Tạo `.gitignore` (chuẩn `.NET` + loại trừ file `.db` cục bộ/dev) và `README.md`.
-- Tạo GitHub Private Repository.
-- Commit và Push source code lên GitHub.
+1. **Step 7 – Quản lý Loại phòng & Phòng:** Thiết kế Entity (`Core`), bảng SQLite (`RoomTypes`, `Rooms`), Repository Dapper (`Infrastructure`), Service/DTO (`Application`) và màn hình CRUD trên WPF (`Desktop`).
+2. **Step 8 – Sơ đồ phòng & Nhận/Trả phòng:** Hiển thị danh sách phòng theo trạng thái (Trống / Đang ở / Đang dọn / Bảo trì), thao tác nhận phòng theo giờ hoặc qua đêm/ngày.
+3. **Step 9 – Dịch vụ & Tính tiền phòng:** Thêm dịch vụ (nước, đồ ăn, phụ thu), công thức tính tiền giờ/ngày linh hoạt và lưu lịch sử hóa đơn.
+4. **Step 10 – Báo cáo & Sao lưu:** Báo cáo doanh thu theo ngày/tháng, sao lưu/phục hồi file `QuanITSoft.Hotel.db`.
 
 ## 9. Yêu cầu đối với AI Agent hỗ trợ dự án
 
