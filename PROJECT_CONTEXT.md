@@ -144,11 +144,27 @@ Việc đặt các Project bên trong thư mục `src/` là chuẩn và được
   - [x] Build toàn bộ Solution (5 project) thành công với `0 Error(s), 0 Warning(s)`.
 
 - [x] **Step 6 – Git & GitHub:**
-  - [x] Tạo `.gitignore` (chuẩn `.NET`, loại trừ `bin/`, `obj/`, `*.db`, `Logs/`).
+  - [x] Tạo `.gitignore` (chuẩn `.NET`, loại trừ `bin/`, `obj/`, `*.db`, `Logs/`, `login-state.json`).
   - [x] Tạo `README.md`.
   - [x] Khởi tạo Git Repository (`main`), commit và push thành công lên GitHub Private Repository (`https://github.com/minhquanct3/QuanITSoft.Hotel.git`).
+- [x] **Module Người dùng, Đăng nhập & Phân quyền (`Users` + `LoginWindow` + Collapsible Sidebar):**
+  - [x] Tạo Entity `User`, Enum `UserRole` (`Admin = 1`, `Receptionist = 2`) trong `Core`.
+  - [x] Tạo `AuthenticatedUserDto`, `LoginResult`, `IPasswordHasher`, `IUserRepository`, `IAuthService`, `AuthService` trong `Application`.
+  - [x] Tạo bảng SQLite `Users` (chuyển từ `tblUser`), mã hóa mật khẩu `Pbkdf2PasswordHasher` (PBKDF2-SHA256), seed 2 tài khoản `admin` (`Admin`) và `levan` (`Receptionist`), và `UserRepository` (Dapper) trong `Infrastructure`.
+  - [x] Tạo `LoginWindow` / `LoginViewModel` (checkbox lưu thông tin đăng nhập mã hóa cục bộ `LoginCredentialStore`, 2 nút Đăng nhập & Đóng).
+  - [x] Nâng cấp `MainWindow` với Left Menu thu gọn/mở rộng (`235px` ↔ `68px`), hiển thị người dùng hiện tại và phân quyền hiển thị menu theo `UserRole`.
 
-### Chưa thực hiện *(Giai đoạn 2 – Chức năng nghiệp vụ cốt lõi)*
+- [x] **Module Tổng quan (`OverviewView` + `BillPreviewWindow` + `Rooms`/`Bills`/`BillDetails`):**
+  - [x] Chuyển đổi `tblBill`, `tblBillDetail` và `tblRoom` sang bảng SQLite `Bills`, `BillDetails`, `Rooms` (kèm index tối ưu truy vấn) trong `DatabaseInitializer` (`SchemaVersion = 3`).
+  - [x] Tạo Entity (`Room`, `Bill`, `BillDetail`, `BillStatus`) trong `Core`, DTO + `IBillRepository` + `IBillService` + `BillService` trong `Application`, và `BillRepository` (Dapper + SQL Parameter, tải chi tiết theo batch tránh N+1) trong `Infrastructure`.
+  - [x] Hoàn thiện `OverviewViewModel`, `OverviewView` (bám sát 7 cột của `TongQuan.cshtml`, lọc Từ ngày – Đến ngày, tìm theo phòng/số xe, tổng số hóa đơn & doanh thu, phân trang) và cửa sổ **Xem phiếu** `BillPreviewWindow` (theo `InPhieu.cshtml`).
+  - [x] Xây dựng Menu 2 cấp đóng/mở được (**Danh Mục** & **Thiết Lập**) + không gian đa tab + khung giao diện 7 form tương ứng + gắn icon `Assets/app.ico`.
+- [x] **Module Thiết lập tiền giờ (`HourlyRateSetupView`) & Thiết lập phòng (`RoomSetupView`):**
+  - [x] Chuẩn hóa bảng SQLite `Rooms` (bổ sung `AreaId`, `CreateDate`, `CreateBy`, `ModifiedDate`, `ModifiedBy` tự migrate an toàn trên DB cũ) và tạo bảng `RoomTypes` (kèm seed 2 loại phòng mặc định `Máy lạnh`, `Phòng quạt`, `SchemaVersion = 4`).
+  - [x] Triển khai `RoomType`, `RoomTypeService`, `RoomService`, `RoomTypeRepository`, `RoomRepository` (Dapper + SQL Parameter).
+  - [x] Hoàn thiện 2 màn hình WPF MVVM `HourlyRateSetupView` và `RoomSetupView` (tìm kiếm, thêm/sửa/xóa mềm, tự khóa nút sửa/xóa khi phòng đang có khách).
+
+### Chưa thực hiện *(Giai đoạn 2 – Các form còn lại từ dự án cũ)*
 
 - [ ] **Step 7 – Thiết kế CSDL & Quản lý Loại phòng (`RoomType`) / Danh mục Phòng (`Room`).**
 - [ ] **Step 8 – Sơ đồ phòng trực quan & Nghiệp vụ Nhận phòng (`Check-in`) / Trả phòng (`Check-out`).**

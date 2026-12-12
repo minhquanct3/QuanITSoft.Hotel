@@ -1,0 +1,74 @@
+<UserControl x:Class="QuanITSoft.Hotel.Desktop.Views.Pages.CashVoucherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filter & Actions -->
+        <Border Grid.Row="0"
+                Background="{StaticResource CardBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16,12"
+                Margin="0,0,0,14">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Loại phiếu:" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,6,0" />
+                    <ComboBox Width="135" SelectedIndex="0" Margin="0,0,14,0" Padding="8,5">
+                        <ComboBoxItem Content="Tất cả" />
+                        <ComboBoxItem Content="Phiếu thu" />
+                        <ComboBoxItem Content="Phiếu chi" />
+                    </ComboBox>
+
+                    <TextBlock Text="Từ ngày:" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,6,0" />
+                    <DatePicker Width="130" Margin="0,0,14,0" />
+
+                    <TextBlock Text="Đến ngày:" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,0,6,0" />
+                    <DatePicker Width="130" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="+ Phiếu Thu" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                    <Button Content="+ Phiếu Chi" Style="{StaticResource SecondaryButtonStyle}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Vouchers Table -->
+        <Border Grid.Row="1"
+                Background="{StaticResource CardBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Danh sách Phiếu Thu - Chi (Chưa kết nối dữ liệu)"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           FontSize="12.5"
+                           Margin="0,0,0,10" />
+
+                <DataGrid AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="{StaticResource CardBorderBrush}"
+                          Background="White">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Số phiếu" Width="110" />
+                        <DataGridTextColumn Header="Ngày lập" Width="140" />
+                        <DataGridTextColumn Header="Loại phiếu" Width="100" />
+                        <DataGridTextColumn Header="Số tiền" Width="130" />
+                        <DataGridTextColumn Header="Người lập" Width="130" />
+                        <DataGridTextColumn Header="Nội dung / Lý do" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

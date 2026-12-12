@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using QuanITSoft.Hotel.Application;
+using QuanITSoft.Hotel.Desktop.Services;
 using QuanITSoft.Hotel.Desktop.ViewModels;
 using QuanITSoft.Hotel.Desktop.Views;
 using QuanITSoft.Hotel.Infrastructure;
@@ -24,6 +25,7 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         ConfigureLogging();
 
         try
@@ -44,13 +46,27 @@ public partial class App : System.Windows.Application
             await initializer.InitializeAsync();
             Log.Information("Khởi tạo cơ sở dữ liệu SQLite thành công");
 
-            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+            var loginWindow = _serviceProvider.GetRequiredService<LoginWindow>();
+            var loginViewModel = (LoginViewModel)loginWindow.DataContext;
 
+            var loginSucceeded = loginWindow.ShowDialog() == true;
+            if (!loginSucceeded || loginViewModel.AuthenticatedUser is null)
+            {
+                Log.Information("Người dùng đóng màn hình đăng nhập");
+                Shutdown(0);
+                return;
+            }
+
+            var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+            mainViewModel.SetCurrentUser(loginViewModel.AuthenticatedUser);
+
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
             mainWindow.Show();
 
             await mainViewModel.CheckDatabaseCommand.ExecuteAsync(null);
+            await mainViewModel.InitializeWorkspaceAsync();
         }
         catch (Exception ex)
         {
@@ -78,10 +94,18 @@ public partial class App : System.Windows.Application
         services.AddApplication();
         services.AddInfrastructure();
 
+        // Desktop Services
+        services.AddSingleton<LoginCredentialStore>();
+
         // ViewModels
+        services.AddTransient<LoginViewModel>();
+        services.AddSingleton<OverviewViewModel>();
+        services.AddSingleton<HourlyRateSetupViewModel>();
+        services.AddSingleton<RoomSetupViewModel>();
         services.AddSingleton<MainViewModel>();
 
         // Views
+        services.AddTransient<LoginWindow>();
         services.AddSingleton<MainWindow>();
     }
 

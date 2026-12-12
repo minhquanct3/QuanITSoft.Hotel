@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using QuanITSoft.Hotel.Application.Interfaces;
+using QuanITSoft.Hotel.Application.Services;
 
 namespace QuanITSoft.Hotel.Application;
 
@@ -8,9 +10,10 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        // Đăng ký các Application Services (Use Cases) tại đây khi phát triển các chức năng nghiệp vụ.
-        // Lưu ý cho WPF Desktop: ưu tiên AddTransient hoặc AddSingleton cho Service không giữ trạng thái
-        // để tránh lỗi scope khi inject vào ViewModel.
+        services.AddTransient<IAuthService, AuthService>();
+        services.AddTransient<IBillService, BillService>();
+        services.AddTransient<IRoomTypeService, RoomTypeService>();
+        services.AddTransient<IRoomService, RoomService>();
 
         return services;
     }

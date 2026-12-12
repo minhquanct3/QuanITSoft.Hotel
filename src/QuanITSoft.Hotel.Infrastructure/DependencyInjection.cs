@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Infrastructure.Data;
+using QuanITSoft.Hotel.Infrastructure.Repositories;
+using QuanITSoft.Hotel.Infrastructure.Security;
 
 namespace QuanITSoft.Hotel.Infrastructure;
 
@@ -15,9 +18,14 @@ public static class DependencyInjection
 
         services.AddSingleton(databaseOptions);
         services.AddSingleton<IDbConnectionFactory, SqliteConnectionFactory>();
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<DatabaseInitializer>();
 
-        // Đăng ký các Repository (Dapper) tại đây khi triển khai các nghiệp vụ cụ thể.
+        // Repositories (Dapper)
+        services.AddTransient<IUserRepository, UserRepository>();
+        services.AddTransient<IBillRepository, BillRepository>();
+        services.AddTransient<IRoomTypeRepository, RoomTypeRepository>();
+        services.AddTransient<IRoomRepository, RoomRepository>();
 
         return services;
     }
