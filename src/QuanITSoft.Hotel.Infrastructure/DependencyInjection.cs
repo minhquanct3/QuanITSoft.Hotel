@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddTransient<IBookingRepository, BookingRepository>();
         services.AddTransient<IProductRepository, ProductRepository>();
         services.AddTransient<INoteBookRepository, NoteBookRepository>();
+        services.AddTransient<ICostRepository, CostRepository>();
 
         return services;
     }

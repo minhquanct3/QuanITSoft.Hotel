@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using QuanITSoft.Hotel.Application;
-using QuanITSoft.Hotel.Application.DTOs.Products;
-using QuanITSoft.Hotel.Application.DTOs.StayBook;
+using QuanITSoft.Hotel.Application.DTOs.Costs;
 using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Infrastructure;
 using QuanITSoft.Hotel.Infrastructure.Data;
@@ -10,7 +9,7 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var dbPath = args.Length > 0 ? args[0] : null;
 
-Console.WriteLine("=== KIỂM TRA 3 MODULE MỚI: DỊCH VỤ + SỔ LƯU TRÚ + ĐỔI MẬT KHẨU ===");
+Console.WriteLine("=== KIỂM TRA PHIẾU THU - CHI (COSTS + DAPPER) ===");
 
 var services = new ServiceCollection();
 services.AddApplication();
@@ -24,55 +23,41 @@ using var serviceProvider = services.BuildServiceProvider(
     });
 
 var initializer = serviceProvider.GetRequiredService<DatabaseInitializer>();
-var productService = serviceProvider.GetRequiredService<IProductService>();
-var noteBookService = serviceProvider.GetRequiredService<INoteBookService>();
-var authService = serviceProvider.GetRequiredService<IAuthService>();
+var costService = serviceProvider.GetRequiredService<ICostService>();
 
 await initializer.InitializeAsync();
 
-// 1. Dịch vụ (Products + Units)
-var units = await productService.GetUnitsAsync();
-Console.WriteLine($"Đơn vị tính hiện có: {units.Count} ({string.Join(", ", units.Select(u => u.Name))})");
-
-var blockSystemDelete = await productService.DeleteAsync(1, "admin");
-Console.WriteLine($"Bảo vệ không cho xóa Tiền giờ (ID=1): Succeeded={blockSystemDelete.Succeeded} ({blockSystemDelete.Message})");
-if (blockSystemDelete.Succeeded) return 1;
-
-var addProduct = await productService.AddAsync(new SaveProductRequest(0, "Nước suối Test", 2, "Chai", 5000, 10000, "Test tự động", "admin"));
-var products = await productService.GetListAsync("Nước suối Test");
-var added = products.FirstOrDefault();
-if (!addProduct.Succeeded || added is null) return 1;
-
-var updateProduct = await productService.UpdateAsync(new SaveProductRequest(added.Id, "Nước suối Test 500ml", 2, "Chai", 5000, 12000, "Đã cập nhật", "admin"));
-var deleteProduct = await productService.DeleteAsync(added.Id, "admin");
-Console.WriteLine($"Dịch vụ CRUD: Add={addProduct.Succeeded}, Update={updateProduct.Succeeded}, Delete={deleteProduct.Succeeded}");
-if (!updateProduct.Succeeded || !deleteProduct.Succeeded) return 1;
-
-// 2. Sổ lưu trú (NoteBooks)
-var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-var monthEnd = monthStart.AddMonths(1).AddDays(-1);
-var stayList = await noteBookService.GetListAsync(monthStart, monthEnd, null, 1, 10);
-Console.WriteLine($"Sổ lưu trú tháng này: {stayList.TotalCount} dòng");
-
-if (stayList.Items.Count > 0)
+var today = DateTime.Today;
+var addThu = await costService.AddAsync(new SaveCostRequest(0, today, 1, "Thu tiền cọc đặt phòng", 500_000m, "Test thu", "admin"));
+var addChi = await costService.AddAsync(new SaveCostRequest(0, today, 2, "Mua nước suối nhập kho", 180_000m, "Test chi", "admin"));
+if (!addThu.Succeeded || !addChi.Succeeded)
 {
-    var first = stayList.Items[0];
-    var updateStay = await noteBookService.UpdateAsync(new UpdateStayBookRequest(
-        first.Id, "Nguyễn Văn A", "Nam", "1992", "Việt Nam", "092092001234", "Cần Thơ", "Đã cập nhật CCCD", "levan"));
-    Console.WriteLine($"Cập nhật Sổ lưu trú #{first.Id}: {updateStay.Succeeded} ({updateStay.Message})");
-    if (!updateStay.Succeeded) return 1;
+    Console.Error.WriteLine("THÊM PHIẾU THU CHI THẤT BẠI!");
+    return 1;
 }
 
-// 3. Đổi mật khẩu (PBKDF2)
-var wrongCurrent = await authService.ChangePasswordAsync("levan", "sai-mk", "654321", "654321");
-Console.WriteLine($"Đổi MK sai mật khẩu cũ: Succeeded={wrongCurrent.Succeeded} ({wrongCurrent.Message})");
-if (wrongCurrent.Succeeded) return 1;
+var monthStart = new DateTime(today.Year, today.Month, 1);
+var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+var list = await costService.GetListAsync(monthStart, monthEnd, 0, null, 1, 10);
+Console.WriteLine($"Danh sách Thu-Chi: {list.TotalCount} phiếu | Tổng thu: {list.TotalReceipt:N0} đ | Tổng chi: {list.TotalExpense:N0} đ");
 
-var changeOk = await authService.ChangePasswordAsync("levan", "123456", "654321", "654321");
-var loginNew = await authService.LoginAsync("levan", "654321");
-var restoreOk = await authService.ChangePasswordAsync("levan", "654321", "123456", "123456");
-Console.WriteLine($"Đổi MK & đăng nhập lại: Change={changeOk.Succeeded}, LoginNew={loginNew.Succeeded}, Restore={restoreOk.Succeeded}");
-if (!changeOk.Succeeded || !loginNew.Succeeded || !restoreOk.Succeeded) return 1;
+if (list.TotalCount < 2 || list.TotalReceipt < 500_000m || list.TotalExpense < 180_000m)
+{
+    Console.Error.WriteLine("TRUY VẤN TỔNG THU CHI THẤT BẠI!");
+    return 1;
+}
 
-Console.WriteLine("KẾT QUẢ: Toàn bộ kiểm tra Dịch vụ + Sổ lưu trú + Đổi mật khẩu đều THÀNH CÔNG!");
+var first = list.Items[0];
+var update = await costService.UpdateAsync(new SaveCostRequest(first.Id, today, (int)first.TypeId, first.Content + " (Đã sửa)", first.Value + 10_000m, "Updated", "admin"));
+var delete1 = await costService.DeleteAsync(list.Items[0].Id, "admin");
+var delete2 = await costService.DeleteAsync(list.Items[1].Id, "admin");
+
+Console.WriteLine($"Update={update.Succeeded} | Delete1={delete1.Succeeded} | Delete2={delete2.Succeeded}");
+if (!update.Succeeded || !delete1.Succeeded || !delete2.Succeeded)
+{
+    Console.Error.WriteLine("CẬP NHẬT / XÓA PHIẾU THU CHI THẤT BẠI!");
+    return 1;
+}
+
+Console.WriteLine("KẾT QUẢ: Toàn bộ kiểm tra Phiếu Thu - Chi đều THÀNH CÔNG!");
 return 0;

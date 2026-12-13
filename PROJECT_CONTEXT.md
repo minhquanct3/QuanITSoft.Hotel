@@ -167,13 +167,21 @@ Việc đặt các Project bên trong thư mục `src/` là chuẩn và được
   - [x] Tạo thêm bảng SQLite `Units`, `Products` (kèm dòng `Id = 1: Tiền giờ`), `NoteBooks` (`SchemaVersion = 6`).
   - [x] Triển khai `BookingPricingCalculator` (giữ đúng 100% công thức tính tiền giờ, quá giờ, làm tròn, qua đêm vào sớm trước 21h, trả trễ sau 9h sáng, trần 250k đơn / 400k đôi, hủy phòng trong 15 phút), `BookingService` và `BookingRepository` (Dapper + SQLite Transaction).
   - [x] Hoàn thiện sơ đồ 24 phòng (`BookingView` theo `DatPhong.cshtml`), cửa sổ chi tiết mở/cập nhật/hủy/thanh toán phòng (`RoomBookingDialogWindow` theo `DatPhongItem.cshtml`), cửa sổ **Đổi phòng** (`ChangeRoomDialogWindow`), tự động mở **Xem phiếu** (`BillPreviewWindow`) và tải lại **Tổng quan** ngay sau khi thanh toán.
+- [x] **Module Dịch vụ (`ServiceSetupView`):**
+  - [x] Triển khai `ProductDtos`, `IProductRepository`, `IProductService`, `ProductService`, `ProductRepository` (Dapper + SQL Parameter), `ServiceSetupViewModel` và `ServiceSetupView` (tìm kiếm, thêm/sửa/xóa mềm món, khóa xóa dòng hệ thống `Id = 1: Tiền giờ`).
+- [x] **Module Sổ lưu trú (`StayBookView` + `StayBookEditDialogWindow`):**
+  - [x] Triển khai `StayBookDtos`, `INoteBookRepository`, `INoteBookService`, `NoteBookService`, `NoteBookRepository` (Dapper + SQL Parameter), `StayBookViewModel`, `StayBookView` và `StayBookEditDialogWindow` (lọc ngày, tìm theo tên khách/CCCD/phòng/số xe, phân trang, cập nhật thông tin lưu trú).
+- [x] **Module Đổi mật khẩu (`ChangePasswordWindow`):**
+  - [x] Bổ sung `IAuthService.ChangePasswordAsync`, `IUserRepository.UpdatePasswordHashAsync` (hash PBKDF2-SHA256) và `ChangePasswordWindow` gắn trên thanh Header của `MainWindow`, tự cập nhật `LoginCredentialStore` nếu đang lưu đăng nhập.
 
-### Chưa thực hiện *(Giai đoạn 2 – Các form còn lại từ dự án cũ)*
+- [x] **Module Phiếu Thu - Chi (`CashVoucherView` + `CashVoucherDialogWindow`):**
+  - [x] Tạo bảng SQLite `Costs` (chuyển từ `tblCost`, `SchemaVersion = 7`) cùng Entity `Cost`, Enum `CostType` (`Receipt = 1`, `Expense = 2`) trong `Core`.
+  - [x] Triển khai `CostDtos`, `ICostRepository`, `ICostService`, `CostService` trong `Application`, và `CostRepository` (Dapper + SQL Parameter, tính tổng thu/tổng chi, phân trang) trong `Infrastructure`.
+  - [x] Hoàn thiện `CashVoucherViewModel`, `CashVoucherView` (bám sát 7 cột của `ThuChi.cshtml`, lọc Từ ngày – Đến ngày, lọc theo loại phiếu, tìm nội dung, phân trang) và `CashVoucherDialogWindow` (thêm/sửa/xóa mềm phiếu thu - chi).
 
-- [ ] **Step 7 – Thiết kế CSDL & Quản lý Loại phòng (`RoomType`) / Danh mục Phòng (`Room`).**
-- [ ] **Step 8 – Sơ đồ phòng trực quan & Nghiệp vụ Nhận phòng (`Check-in`) / Trả phòng (`Check-out`).**
-- [ ] **Step 9 – Quản lý Dịch vụ / Phụ thu & Tính tiền phòng, Hóa đơn.**
-- [ ] **Step 10 – Thống kê doanh thu cơ bản & Sao lưu / Phục hồi dữ liệu SQLite.**
+### Chưa thực hiện *(Tính năng nâng cao sau khi hoàn thiện 7 form chính)*
+
+- [ ] **Thống kê doanh thu nâng cao & Sao lưu / Phục hồi dữ liệu SQLite.**
 
 ## 8. Lộ trình công việc tiếp theo
 

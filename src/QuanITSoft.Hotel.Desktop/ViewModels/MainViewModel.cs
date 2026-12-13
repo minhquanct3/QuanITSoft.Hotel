@@ -32,6 +32,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly OverviewViewModel _overviewViewModel;
     private readonly BookingViewModel _bookingViewModel;
     private readonly StayBookViewModel _stayBookViewModel;
+    private readonly CashVoucherViewModel _cashVoucherViewModel;
     private readonly HourlyRateSetupViewModel _hourlyRateSetupViewModel;
     private readonly RoomSetupViewModel _roomSetupViewModel;
     private readonly ServiceSetupViewModel _serviceSetupViewModel;
@@ -121,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
         OverviewViewModel overviewViewModel,
         BookingViewModel bookingViewModel,
         StayBookViewModel stayBookViewModel,
+        CashVoucherViewModel cashVoucherViewModel,
         HourlyRateSetupViewModel hourlyRateSetupViewModel,
         RoomSetupViewModel roomSetupViewModel,
         ServiceSetupViewModel serviceSetupViewModel)
@@ -132,6 +134,7 @@ public sealed partial class MainViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(overviewViewModel);
         ArgumentNullException.ThrowIfNull(bookingViewModel);
         ArgumentNullException.ThrowIfNull(stayBookViewModel);
+        ArgumentNullException.ThrowIfNull(cashVoucherViewModel);
         ArgumentNullException.ThrowIfNull(hourlyRateSetupViewModel);
         ArgumentNullException.ThrowIfNull(roomSetupViewModel);
         ArgumentNullException.ThrowIfNull(serviceSetupViewModel);
@@ -143,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
         _overviewViewModel = overviewViewModel;
         _bookingViewModel = bookingViewModel;
         _stayBookViewModel = stayBookViewModel;
+        _cashVoucherViewModel = cashVoucherViewModel;
         _hourlyRateSetupViewModel = hourlyRateSetupViewModel;
         _roomSetupViewModel = roomSetupViewModel;
         _serviceSetupViewModel = serviceSetupViewModel;
@@ -184,6 +188,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsAdmin = user.Role == UserRole.Admin;
         _bookingViewModel.ActorUsername = user.Username;
         _stayBookViewModel.ActorUsername = user.Username;
+        _cashVoucherViewModel.ActorUsername = user.Username;
         _roomSetupViewModel.ActorUsername = user.Username;
         _serviceSetupViewModel.ActorUsername = user.Username;
 
@@ -314,13 +319,7 @@ public sealed partial class MainViewModel : ObservableObject
             },
             "Booking" => CreateBookingTab(),
             "StayBook" => CreateStayBookTab(),
-            "CashVoucher" => new WorkspaceTabItem
-            {
-                Key = "CashVoucher",
-                Title = "Phiếu Thu - Chi",
-                Description = "Quản lý phiếu thu, phiếu chi và tổng hợp dòng tiền tại khách sạn.",
-                Content = new CashVoucherView()
-            },
+            "CashVoucher" => CreateCashVoucherTab(),
             "HourlyRateSetup" => CreateHourlyRateTab(),
             "RoomSetup" => CreateRoomSetupTab(),
             "ServiceSetup" => CreateServiceSetupTab(),
@@ -349,6 +348,18 @@ public sealed partial class MainViewModel : ObservableObject
             Title = "Sổ lưu trú",
             Description = "Tra cứu và cập nhật thông tin khách lưu trú (họ tên, CCCD, địa chỉ, thời gian).",
             Content = new StayBookView { DataContext = _stayBookViewModel }
+        };
+    }
+
+    private WorkspaceTabItem CreateCashVoucherTab()
+    {
+        _ = _cashVoucherViewModel.LoadAsync();
+        return new WorkspaceTabItem
+        {
+            Key = "CashVoucher",
+            Title = "Phiếu Thu - Chi",
+            Description = "Quản lý phiếu thu, phiếu chi và tổng hợp dòng tiền tại khách sạn.",
+            Content = new CashVoucherView { DataContext = _cashVoucherViewModel }
         };
     }
 

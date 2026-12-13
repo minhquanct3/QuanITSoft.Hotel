@@ -176,7 +176,23 @@ public sealed class DatabaseInitializer
                 FOREIGN KEY (BillId) REFERENCES Bills(Id)
             );
 
+            CREATE TABLE IF NOT EXISTS Costs (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                DateInput TEXT NOT NULL,
+                Content TEXT NOT NULL,
+                Value REAL NOT NULL DEFAULT 0,
+                Note TEXT NULL,
+                TypeId INTEGER NOT NULL,
+                TypeName TEXT NOT NULL,
+                IsCancel INTEGER NOT NULL DEFAULT 0,
+                CreateDate TEXT NOT NULL,
+                CreateBy TEXT NULL,
+                ModifiedDate TEXT NULL,
+                ModifiedBy TEXT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS IX_Rooms_IsCancel_Name ON Rooms(IsCancel, Name);
+            CREATE INDEX IF NOT EXISTS IX_Costs_IsCancel_TypeId_DateInput ON Costs(IsCancel, TypeId, DateInput);
             CREATE INDEX IF NOT EXISTS IX_Products_IsCancel_Name ON Products(IsCancel, Name);
             CREATE INDEX IF NOT EXISTS IX_NoteBooks_BillId ON NoteBooks(BillId);
             CREATE INDEX IF NOT EXISTS IX_NoteBooks_DateInput ON NoteBooks(DateInput);
@@ -211,7 +227,7 @@ public sealed class DatabaseInitializer
         await connection.ExecuteAsync(
             new CommandDefinition(
                 upsertMetadataSql,
-                new { Key = "SchemaVersion", Value = "6", UpdatedAt = now },
+                new { Key = "SchemaVersion", Value = "7", UpdatedAt = now },
                 cancellationToken: cancellationToken))
             .ConfigureAwait(false);
 

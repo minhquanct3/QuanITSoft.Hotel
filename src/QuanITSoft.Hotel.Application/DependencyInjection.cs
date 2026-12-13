@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddTransient<IBookingService, BookingService>();
         services.AddTransient<IProductService, ProductService>();
         services.AddTransient<INoteBookService, NoteBookService>();
+        services.AddTransient<ICostService, CostService>();
 
         return services;
     }

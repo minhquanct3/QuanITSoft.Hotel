@@ -102,6 +102,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<OverviewViewModel>();
         services.AddSingleton<BookingViewModel>();
         services.AddSingleton<StayBookViewModel>();
+        services.AddSingleton<CashVoucherViewModel>();
         services.AddSingleton<HourlyRateSetupViewModel>();
         services.AddSingleton<RoomSetupViewModel>();
         services.AddSingleton<ServiceSetupViewModel>();
