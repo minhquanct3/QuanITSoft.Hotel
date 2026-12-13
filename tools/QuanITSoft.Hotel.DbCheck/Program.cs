@@ -1,63 +1,59 @@
-using Microsoft.Extensions.DependencyInjection;
-using QuanITSoft.Hotel.Application;
-using QuanITSoft.Hotel.Application.DTOs.Costs;
-using QuanITSoft.Hotel.Application.Interfaces;
-using QuanITSoft.Hotel.Infrastructure;
-using QuanITSoft.Hotel.Infrastructure.Data;
+using QuanITSoft.Hotel.Application.DTOs.Booking;
+using QuanITSoft.Hotel.Application.Services;
+using QuanITSoft.Hotel.Core.Entities;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-var dbPath = args.Length > 0 ? args[0] : null;
+Console.WriteLine("=== KIỂM TRA CÔNG THỨC TÍNH TIỀN GIỜ THEO NextHour ===");
 
-Console.WriteLine("=== KIỂM TRA PHIẾU THU - CHI (COSTS + DAPPER) ===");
+var hourlyProduct = new Product { Id = 1, Name = "Tiền giờ", UnitName = "Giờ" };
+var singleRoom = new Room { Id = 1, Name = "L1P1", FType = 1 };
 
-var services = new ServiceCollection();
-services.AddApplication();
-services.AddInfrastructure(dbPath);
-
-using var serviceProvider = services.BuildServiceProvider(
-    new ServiceProviderOptions
-    {
-        ValidateScopes = true,
-        ValidateOnBuild = true
-    });
-
-var initializer = serviceProvider.GetRequiredService<DatabaseInitializer>();
-var costService = serviceProvider.GetRequiredService<ICostService>();
-
-await initializer.InitializeAsync();
-
-var today = DateTime.Today;
-var addThu = await costService.AddAsync(new SaveCostRequest(0, today, 1, "Thu tiền cọc đặt phòng", 500_000m, "Test thu", "admin"));
-var addChi = await costService.AddAsync(new SaveCostRequest(0, today, 2, "Mua nước suối nhập kho", 180_000m, "Test chi", "admin"));
-if (!addThu.Succeeded || !addChi.Succeeded)
+var airConType = new RoomType
 {
-    Console.Error.WriteLine("THÊM PHIẾU THU CHI THẤT BẠI!");
+    Id = 1,
+    Name = "Phòng Lạnh",
+    FirstTime = 80_000m,
+    NextHour = 20_000m,
+    FullDay = 120_000m,
+    FullDayDoi = 250_000m,
+    SurchargeHour = 20_000m,
+    SurchargeHourDoi = 25_000m,
+    RoundingTime = 31
+};
+
+var fanType = new RoomType
+{
+    Id = 2,
+    Name = "Phòng Quạt",
+    FirstTime = 80_000m,
+    NextHour = 10_000m,
+    FullDay = 110_000m,
+    FullDayDoi = 250_000m,
+    SurchargeHour = 20_000m,
+    SurchargeHourDoi = 25_000m,
+    RoundingTime = 31
+};
+
+var checkIn = new DateTime(2026, 12, 13, 10, 0, 0);
+var checkOut3h = new DateTime(2026, 12, 13, 13, 0, 0);
+
+var (_, _, airConDetails) = BookingPricingCalculator.CalculateHourlyCheckout(
+    singleRoom, airConType, checkIn, checkOut3h, Array.Empty<BookingBillDetailDraftDto>(), hourlyProduct);
+var airConTotal = airConDetails.Sum(d => d.Total);
+
+var (_, _, fanDetails) = BookingPricingCalculator.CalculateHourlyCheckout(
+    singleRoom, fanType, checkIn, checkOut3h, Array.Empty<BookingBillDetailDraftDto>(), hourlyProduct);
+var fanTotal = fanDetails.Sum(d => d.Total);
+
+Console.WriteLine($"Thuê 3 tiếng Phòng Lạnh (80k + 2*20k): {airConTotal:N0} đ");
+Console.WriteLine($"Thuê 3 tiếng Phòng Quạt (80k + 2*10k): {fanTotal:N0} đ");
+
+if (airConTotal != 120_000m || fanTotal != 100_000m)
+{
+    Console.Error.WriteLine("KIỂM TRA CÔNG THỨC THẤT BẠI!");
     return 1;
 }
 
-var monthStart = new DateTime(today.Year, today.Month, 1);
-var monthEnd = monthStart.AddMonths(1).AddDays(-1);
-var list = await costService.GetListAsync(monthStart, monthEnd, 0, null, 1, 10);
-Console.WriteLine($"Danh sách Thu-Chi: {list.TotalCount} phiếu | Tổng thu: {list.TotalReceipt:N0} đ | Tổng chi: {list.TotalExpense:N0} đ");
-
-if (list.TotalCount < 2 || list.TotalReceipt < 500_000m || list.TotalExpense < 180_000m)
-{
-    Console.Error.WriteLine("TRUY VẤN TỔNG THU CHI THẤT BẠI!");
-    return 1;
-}
-
-var first = list.Items[0];
-var update = await costService.UpdateAsync(new SaveCostRequest(first.Id, today, (int)first.TypeId, first.Content + " (Đã sửa)", first.Value + 10_000m, "Updated", "admin"));
-var delete1 = await costService.DeleteAsync(list.Items[0].Id, "admin");
-var delete2 = await costService.DeleteAsync(list.Items[1].Id, "admin");
-
-Console.WriteLine($"Update={update.Succeeded} | Delete1={delete1.Succeeded} | Delete2={delete2.Succeeded}");
-if (!update.Succeeded || !delete1.Succeeded || !delete2.Succeeded)
-{
-    Console.Error.WriteLine("CẬP NHẬT / XÓA PHIẾU THU CHI THẤT BẠI!");
-    return 1;
-}
-
-Console.WriteLine("KẾT QUẢ: Toàn bộ kiểm tra Phiếu Thu - Chi đều THÀNH CÔNG!");
+Console.WriteLine("KẾT QUẢ: Công thức tính giờ tiếp theo theo NextHour chính xác!");
 return 0;

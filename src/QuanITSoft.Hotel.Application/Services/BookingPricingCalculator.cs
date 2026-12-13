@@ -134,7 +134,7 @@ public static class BookingPricingCalculator
         {
             var isDouble = room.FType == 2;
             var dayCap = isDouble ? TotalDoubleCap : TotalSingleCap;
-            var surchargeRate = isDouble ? roomType.SurchargeHourDoi : roomType.SurchargeHour;
+            var hourlyNextRate = isDouble ? roomType.SurchargeHourDoi : roomType.NextHour;
 
             if (totalDays >= 1)
             {
@@ -176,11 +176,11 @@ public static class BookingPricingCalculator
                     ProductName = hourlyProduct.Name,
                     Qty = extraHours,
                     UnitName = hourlyProduct.UnitName,
-                    PriceOutput = surchargeRate,
-                    Total = surchargeRate * extraHours,
+                    PriceOutput = hourlyNextRate,
+                    Total = hourlyNextRate * extraHours,
                     Note = isDouble
-                        ? $"Quá giờ {extraHours} tiếng phòng Đôi, giá {surchargeRate:N0}/1 tiếng"
-                        : $"Quá giờ {extraHours} tiếng phòng Đơn, giá {surchargeRate:N0}/1 tiếng",
+                        ? $"Quá giờ {extraHours} tiếng phòng Đôi, giá {hourlyNextRate:N0}/1 tiếng"
+                        : $"Quá giờ {extraHours} tiếng phòng Đơn, giá {hourlyNextRate:N0}/1 tiếng",
                     FType = 0
                 });
             }
@@ -193,11 +193,11 @@ public static class BookingPricingCalculator
                     ProductName = hourlyProduct.Name,
                     Qty = 3,
                     UnitName = hourlyProduct.UnitName,
-                    PriceOutput = surchargeRate,
-                    Total = surchargeRate * 3,
+                    PriceOutput = hourlyNextRate,
+                    Total = hourlyNextRate * 3,
                     Note = isDouble
-                        ? $"Quá giờ 3 tiếng phòng Đôi, giá {surchargeRate:N0}/1 tiếng"
-                        : $"Quá giờ 3 tiếng phòng Đơn, giá {surchargeRate:N0}/1 tiếng",
+                        ? $"Quá giờ 3 tiếng phòng Đôi, giá {hourlyNextRate:N0}/1 tiếng"
+                        : $"Quá giờ 3 tiếng phòng Đơn, giá {hourlyNextRate:N0}/1 tiếng",
                     FType = 0
                 });
 

@@ -20,9 +20,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private static readonly HashSet<string> AdminOnlyMenuKeys = new(StringComparer.Ordinal)
     {
-        "HourlyRateSetup",
-        "RoomSetup",
-        "ServiceSetup"
+        "HourlyRateSetup"
     };
 
     private readonly DatabaseOptions _databaseOptions;
@@ -90,7 +88,6 @@ public sealed partial class MainViewModel : ObservableObject
     private string _currentUserRoleName = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSettingsSubMenuVisible))]
     private bool _isAdmin;
 
     [ObservableProperty]
@@ -108,7 +105,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsCatalogSubMenuVisible => IsSidebarExpanded && IsCatalogGroupExpanded;
 
-    public bool IsSettingsSubMenuVisible => IsSidebarExpanded && IsSettingsGroupExpanded && IsAdmin;
+    public bool IsSettingsSubMenuVisible => IsSidebarExpanded && IsSettingsGroupExpanded;
 
     public string CurrentUserSummary => string.IsNullOrWhiteSpace(CurrentUserRoleName)
         ? CurrentUserFullName
@@ -194,8 +191,6 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (!IsAdmin)
         {
-            IsSettingsGroupExpanded = false;
-
             var adminTabs = OpenTabs.Where(t => AdminOnlyMenuKeys.Contains(t.Key)).ToList();
             foreach (var tab in adminTabs)
             {
@@ -231,11 +226,6 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ToggleSettingsGroup()
     {
-        if (!IsAdmin)
-        {
-            return;
-        }
-
         if (!IsSidebarExpanded)
         {
             IsSidebarExpanded = true;

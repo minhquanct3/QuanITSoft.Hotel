@@ -198,11 +198,10 @@
                             </Button>
                         </StackPanel>
 
-                        <!-- GROUP 2: Thiết Lập (Admin Only) -->
+                        <!-- GROUP 2: Thiết Lập -->
                         <Button Style="{StaticResource SidebarGroupButtonStyle}"
                                 Command="{Binding ToggleSettingsGroupCommand}"
-                                ToolTip="Thiết Lập (Chỉ quản trị viên)"
-                                Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}">
+                                ToolTip="Thiết Lập">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -238,7 +237,8 @@
                         <StackPanel Visibility="{Binding IsSettingsSubMenuVisible, Converter={StaticResource BoolToVisibilityConverter}}">
                             <Button Command="{Binding SelectMenuCommand}"
                                     CommandParameter="HourlyRateSetup"
-                                    ToolTip="Thiết lập tiền giờ">
+                                    ToolTip="Thiết lập tiền giờ (Chỉ quản trị viên)"
+                                    Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource SidebarSubMenuButtonStyle}">
                                         <Style.Triggers>

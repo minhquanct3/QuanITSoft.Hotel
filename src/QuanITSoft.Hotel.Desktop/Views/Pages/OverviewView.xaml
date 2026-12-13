@@ -124,7 +124,9 @@
                           BorderThickness="0"
                           RowHeaderWidth="0"
                           SelectionUnit="FullRow"
-                          ScrollViewer.CanContentScroll="True">
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <DataGrid.ColumnHeaderStyle>
                         <Style TargetType="DataGridColumnHeader">
                             <Setter Property="Background" Value="#F1F5F9" />
@@ -242,7 +244,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- 6. Chi tiết dịch vụ (bảng con giống TongQuan.cshtml) -->
-                        <DataGridTemplateColumn Header="Chi tiết dịch vụ" Width="*">
+                        <DataGridTemplateColumn Header="Chi tiết dịch vụ" Width="*" MinWidth="460">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Margin="2,2">
