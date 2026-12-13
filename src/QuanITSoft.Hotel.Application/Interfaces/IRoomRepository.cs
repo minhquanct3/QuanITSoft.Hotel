@@ -8,6 +8,8 @@ public interface IRoomRepository
 
     Task<Room?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<int> CountActiveAsync(CancellationToken cancellationToken = default);
+
     Task<bool> ExistsByNameAsync(string name, int? excludeId, CancellationToken cancellationToken = default);
 
     Task<int> AddAsync(Room room, CancellationToken cancellationToken = default);

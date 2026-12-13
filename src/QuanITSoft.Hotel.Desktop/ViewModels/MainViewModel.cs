@@ -9,6 +9,7 @@ using QuanITSoft.Hotel.Desktop.Services;
 using QuanITSoft.Hotel.Desktop.Views;
 using QuanITSoft.Hotel.Desktop.Views.Pages;
 using QuanITSoft.Hotel.Infrastructure.Data;
+using QuanITSoft.Licensing;
 using Serilog;
 
 namespace QuanITSoft.Hotel.Desktop.ViewModels;
@@ -89,6 +90,24 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isAdmin;
+
+    public string LicenseSummaryText
+    {
+        get
+        {
+            var license = HotelLicenseService.CurrentLicense;
+            if (license is null)
+            {
+                return "Bản quyền: Chưa kích hoạt";
+            }
+
+            var maxRooms = license.GetFeatureInt("MaxRooms", 10);
+            var expiry = license.ExpiryDate == DateTime.MaxValue
+                ? "Vĩnh viễn"
+                : license.ExpiryDate.ToString("dd/MM/yyyy");
+            return $"Bản quyền: {license.CustomerName} | Gói {license.Edition} (Tối đa {maxRooms} phòng, HSD: {expiry})";
+        }
+    }
 
     [ObservableProperty]
     private WorkspaceTabItem? _selectedTab;
@@ -183,6 +202,7 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentUserUsername = user.Username;
         CurrentUserRoleName = user.RoleDisplayName;
         IsAdmin = user.Role == UserRole.Admin;
+        OnPropertyChanged(nameof(LicenseSummaryText));
         _bookingViewModel.ActorUsername = user.Username;
         _stayBookViewModel.ActorUsername = user.Username;
         _cashVoucherViewModel.ActorUsername = user.Username;

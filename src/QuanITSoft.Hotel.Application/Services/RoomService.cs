@@ -8,11 +8,17 @@ namespace QuanITSoft.Hotel.Application.Services;
 public sealed class RoomService : IRoomService
 {
     private readonly IRoomRepository _repository;
+    private readonly ILicenseLimitProvider _licenseLimitProvider;
 
-    public RoomService(IRoomRepository repository)
+    public RoomService(
+        IRoomRepository repository,
+        ILicenseLimitProvider licenseLimitProvider)
     {
         ArgumentNullException.ThrowIfNull(repository);
+        ArgumentNullException.ThrowIfNull(licenseLimitProvider);
+
         _repository = repository;
+        _licenseLimitProvider = licenseLimitProvider;
     }
 
     public async Task<IReadOnlyList<RoomItemDto>> GetListAsync(
@@ -48,6 +54,17 @@ public sealed class RoomService : IRoomService
         }
 
         var fType = request.FType == 2 ? 2 : 1;
+
+        var maxRooms = _licenseLimitProvider.MaxRooms;
+        if (maxRooms > 0)
+        {
+            var currentRoomCount = await _repository.CountActiveAsync(cancellationToken).ConfigureAwait(false);
+            if (currentRoomCount >= maxRooms)
+            {
+                return OperationResult.Fail(
+                    $"Gói bản quyền {_licenseLimitProvider.CurrentEdition} chỉ cho phép tối đa {maxRooms} phòng (hiện có {currentRoomCount} phòng). Vui lòng nâng cấp bản quyền.");
+            }
+        }
 
         var duplicated = await _repository.ExistsByNameAsync(name, null, cancellationToken).ConfigureAwait(false);
         if (duplicated)

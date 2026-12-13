@@ -85,6 +85,20 @@ public sealed class RoomRepository : IRoomRepository
         return row is null ? null : MapToEntity(row);
     }
 
+    public async Task<int> CountActiveAsync(CancellationToken cancellationToken = default)
+    {
+        using var connection = await _connectionFactory
+            .CreateOpenConnectionAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        const string sql = "SELECT COUNT(1) FROM Rooms WHERE IsCancel = 0;";
+        var count = await connection.ExecuteScalarAsync<long>(
+            new CommandDefinition(sql, cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        return (int)count;
+    }
+
     public async Task<bool> ExistsByNameAsync(
         string name,
         int? excludeId,

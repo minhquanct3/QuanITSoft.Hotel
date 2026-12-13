@@ -178,6 +178,10 @@ Việc đặt các Project bên trong thư mục `src/` là chuẩn và được
   - [x] Tạo bảng SQLite `Costs` (chuyển từ `tblCost`, `SchemaVersion = 7`) cùng Entity `Cost`, Enum `CostType` (`Receipt = 1`, `Expense = 2`) trong `Core`.
   - [x] Triển khai `CostDtos`, `ICostRepository`, `ICostService`, `CostService` trong `Application`, và `CostRepository` (Dapper + SQL Parameter, tính tổng thu/tổng chi, phân trang) trong `Infrastructure`.
   - [x] Hoàn thiện `CashVoucherViewModel`, `CashVoucherView` (bám sát 7 cột của `ThuChi.cshtml`, lọc Từ ngày – Đến ngày, lọc theo loại phiếu, tìm nội dung, phân trang) và `CashVoucherDialogWindow` (thêm/sửa/xóa mềm phiếu thu - chi).
+- [x] **Tích hợp Bản quyền Offline (`QuanITSoft.Licensing`):**
+  - [x] Tham chiếu `libs/QuanITSoft.Licensing.dll` + `System.Management` (`9.0.0`) trong `QuanITSoft.Hotel.Desktop`.
+  - [x] Bổ sung bảng `AppLicenseMetadata` (`Id = 1`, `LicenseKey`, `LastRunTime`, `SchemaVersion = 8`) trong `DatabaseInitializer.cs` để lưu key và chống chỉnh lùi đồng hồ Windows.
+  - [x] Triển khai `ILicenseLimitProvider` (`Application`), `HotelLicenseService` (`Desktop`, `ProductCode = "QITS_HOTEL"`), `ActivationViewModel` & `ActivationWindow`, chặn kiểm tra bản quyền ngay trong `App.OnStartup`, và kiểm tra giới hạn `MaxRooms` khi thêm phòng mới (`RoomService.AddAsync`) cùng hiển thị gói bản quyền trên thanh trạng thái `MainWindow`.
 
 ### Chưa thực hiện *(Tính năng nâng cao sau khi hoàn thiện 7 form chính)*
 

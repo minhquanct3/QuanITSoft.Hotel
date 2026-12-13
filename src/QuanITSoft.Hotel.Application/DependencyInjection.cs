@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Application.Services;
 
@@ -10,6 +11,7 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.TryAddSingleton<ILicenseLimitProvider, DefaultLicenseLimitProvider>();
         services.AddTransient<IAuthService, AuthService>();
         services.AddTransient<IBillService, BillService>();
         services.AddTransient<IRoomTypeService, RoomTypeService>();

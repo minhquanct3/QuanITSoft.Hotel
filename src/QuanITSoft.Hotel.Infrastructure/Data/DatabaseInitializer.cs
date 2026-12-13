@@ -191,6 +191,13 @@ public sealed class DatabaseInitializer
                 ModifiedBy TEXT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS AppLicenseMetadata (
+                Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                LicenseKey TEXT,
+                LastRunTime TEXT
+            );
+            INSERT OR IGNORE INTO AppLicenseMetadata (Id, LicenseKey, LastRunTime) VALUES (1, '', '');
+
             CREATE INDEX IF NOT EXISTS IX_Rooms_IsCancel_Name ON Rooms(IsCancel, Name);
             CREATE INDEX IF NOT EXISTS IX_Costs_IsCancel_TypeId_DateInput ON Costs(IsCancel, TypeId, DateInput);
             CREATE INDEX IF NOT EXISTS IX_Products_IsCancel_Name ON Products(IsCancel, Name);
@@ -227,7 +234,7 @@ public sealed class DatabaseInitializer
         await connection.ExecuteAsync(
             new CommandDefinition(
                 upsertMetadataSql,
-                new { Key = "SchemaVersion", Value = "7", UpdatedAt = now },
+                new { Key = "SchemaVersion", Value = "8", UpdatedAt = now },
                 cancellationToken: cancellationToken))
             .ConfigureAwait(false);
 

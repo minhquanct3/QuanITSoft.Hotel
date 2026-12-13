@@ -363,6 +363,7 @@
                     Padding="20,9">
                 <Grid>
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
@@ -373,6 +374,13 @@
                                FontSize="12" />
 
                     <TextBlock Grid.Column="1"
+                               Text="{Binding LicenseSummaryText}"
+                               Foreground="#1E40AF"
+                               FontWeight="SemiBold"
+                               FontSize="12"
+                               HorizontalAlignment="Center" />
+
+                    <TextBlock Grid.Column="2"
                                Text="{Binding LastCheckedAt, StringFormat='Kiểm tra lúc: {0}'}"
                                Foreground="{StaticResource SecondaryTextBrush}"
                                FontSize="12" />

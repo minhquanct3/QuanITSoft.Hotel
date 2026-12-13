@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using QuanITSoft.Hotel.Application;
+using QuanITSoft.Hotel.Application.Interfaces;
 using QuanITSoft.Hotel.Desktop.Services;
 using QuanITSoft.Hotel.Desktop.ViewModels;
 using QuanITSoft.Hotel.Desktop.Views;
@@ -45,6 +46,27 @@ public partial class App : System.Windows.Application
             var initializer = _serviceProvider.GetRequiredService<DatabaseInitializer>();
             await initializer.InitializeAsync();
             Log.Information("Khởi tạo cơ sở dữ liệu SQLite thành công");
+
+            var licenseService = _serviceProvider.GetRequiredService<HotelLicenseService>();
+            var licenseResult = await licenseService.CheckCurrentLicenseAsync();
+            if (!licenseResult.IsValid)
+            {
+                Log.Warning("Kiểm tra bản quyền không hợp lệ: {Status} - {Message}", licenseResult.Status, licenseResult.Message);
+
+                var activationWindow = _serviceProvider.GetRequiredService<ActivationWindow>();
+                if (activationWindow.DataContext is ActivationViewModel activationVm)
+                {
+                    activationVm.SetInitialStatus(licenseResult.Message);
+                }
+
+                var activated = activationWindow.ShowDialog() == true;
+                if (!activated || HotelLicenseService.CurrentLicense is null)
+                {
+                    Log.Information("Người dùng thoát màn hình kích hoạt bản quyền");
+                    Shutdown(0);
+                    return;
+                }
+            }
 
             var loginWindow = _serviceProvider.GetRequiredService<LoginWindow>();
             var loginViewModel = (LoginViewModel)loginWindow.DataContext;
@@ -91,13 +113,16 @@ public partial class App : System.Windows.Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
+        // Desktop Licensing & Services (đăng ký trước AddApplication để RoomService nhận HotelLicenseService)
+        services.AddSingleton<HotelLicenseService>();
+        services.AddSingleton<ILicenseLimitProvider>(sp => sp.GetRequiredService<HotelLicenseService>());
+        services.AddSingleton<LoginCredentialStore>();
+
         services.AddApplication();
         services.AddInfrastructure();
 
-        // Desktop Services
-        services.AddSingleton<LoginCredentialStore>();
-
         // ViewModels
+        services.AddTransient<ActivationViewModel>();
         services.AddTransient<LoginViewModel>();
         services.AddSingleton<OverviewViewModel>();
         services.AddSingleton<BookingViewModel>();
@@ -109,6 +134,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<MainViewModel>();
 
         // Views
+        services.AddTransient<ActivationWindow>();
         services.AddTransient<LoginWindow>();
         services.AddSingleton<MainWindow>();
     }
