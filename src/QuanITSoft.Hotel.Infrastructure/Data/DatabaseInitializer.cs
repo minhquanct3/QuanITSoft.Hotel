@@ -529,6 +529,90 @@ public sealed class DatabaseInitializer
                     cancellationToken: cancellationToken))
                 .ConfigureAwait(false);
         }
+
+        // Bổ sung đơn vị "Phụ" nếu chưa có
+        var phuUnitExists = await connection.ExecuteScalarAsync<long>(
+            new CommandDefinition("SELECT COUNT(1) FROM Units WHERE Name = 'Phụ' COLLATE NOCASE;", cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        if (phuUnitExists == 0)
+        {
+            await connection.ExecuteAsync(
+                new CommandDefinition("INSERT INTO Units (Name, IsCancel) VALUES ('Phụ', 0);", cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+        }
+
+        const string markerKey = "SeedProductsLeVanV1";
+        var alreadySeededProducts = await connection.ExecuteScalarAsync<long>(
+            new CommandDefinition(
+                "SELECT COUNT(1) FROM AppMetadata WHERE Key = @Key;",
+                new { Key = markerKey },
+                cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
+
+        if (alreadySeededProducts > 0)
+        {
+            return;
+        }
+
+        var unitIdByName = (await connection.QueryAsync<(long Id, string Name)>(
+            new CommandDefinition("SELECT Id, Name FROM Units WHERE IsCancel = 0;", cancellationToken: cancellationToken))
+            .ConfigureAwait(false))
+            .ToDictionary(u => u.Name, u => (int)u.Id, StringComparer.OrdinalIgnoreCase);
+
+        var defaultProducts = new (string Name, decimal PriceInput, decimal PriceOutput, string UnitName)[]
+        {
+            ("SỮA NUTRI", 10_000m, 15_000m, "Lon"),
+            ("BÒ HÚC", 10_000m, 15_000m, "Lon"),
+            ("Phụ thu", 8_000m, 70_000m, "Lon"),
+            ("Trà sữa", 18_000m, 25_000m, "Chai"),
+            ("TRÀ XANH O ĐỘ", 8_000m, 15_000m, "Chai"),
+            ("STING", 7_500m, 15_000m, "Lon"),
+            ("NƯỚC SUỐI", 3_000m, 5_000m, "Lon"),
+            ("COCA", 8_000m, 15_000m, "Chai"),
+            ("Ô LONG", 8_000m, 15_000m, "Chai"),
+            ("PHỤ THU", 0m, 130_000m, "Phụ"),
+            ("Phụ thu", 0m, 100_000m, "Chai"),
+            ("DR THANH", 10_000m, 15_000m, "Chai"),
+            ("BIA", 15_000m, 20_000m, "Lon")
+        };
+
+        const string insertProductSql = """
+            INSERT INTO Products (
+                Name, PriceInput, PriceOutput, UnitId, UnitName, Note, IsCancel, CreateDate, CreateBy
+            )
+            VALUES (
+                @Name, @PriceInput, @PriceOutput, @UnitId, @UnitName, NULL, 0, @CreateDate, 'system'
+            );
+            """;
+
+        var createDateStr = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+        foreach (var (name, priceInput, priceOutput, unitName) in defaultProducts)
+        {
+            var unitId = unitIdByName.TryGetValue(unitName, out var foundId) ? foundId : 2;
+            await connection.ExecuteAsync(
+                new CommandDefinition(
+                    insertProductSql,
+                    new
+                    {
+                        Name = name,
+                        PriceInput = priceInput,
+                        PriceOutput = priceOutput,
+                        UnitId = unitId,
+                        UnitName = unitName,
+                        CreateDate = createDateStr
+                    },
+                    cancellationToken: cancellationToken))
+                .ConfigureAwait(false);
+        }
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                "INSERT INTO AppMetadata (Key, Value, UpdatedAt) VALUES (@Key, '1', @UpdatedAt);",
+                new { Key = markerKey, UpdatedAt = now },
+                cancellationToken: cancellationToken))
+            .ConfigureAwait(false);
     }
 
     private async Task SeedDefaultUsersAsync(

@@ -28,6 +28,7 @@ packages/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+publish/
 
 ## SQLite local / development databases & local session state
 *.db

@@ -1,59 +1,49 @@
-using QuanITSoft.Hotel.Application.DTOs.Booking;
-using QuanITSoft.Hotel.Application.Services;
-using QuanITSoft.Hotel.Core.Entities;
+using Microsoft.Extensions.DependencyInjection;
+using QuanITSoft.Hotel.Application;
+using QuanITSoft.Hotel.Application.Interfaces;
+using QuanITSoft.Hotel.Infrastructure;
+using QuanITSoft.Hotel.Infrastructure.Data;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-Console.WriteLine("=== KIỂM TRA CÔNG THỨC TÍNH TIỀN GIỜ THEO NextHour ===");
+var dbPath = args.Length > 0 ? args[0] : null;
 
-var hourlyProduct = new Product { Id = 1, Name = "Tiền giờ", UnitName = "Giờ" };
-var singleRoom = new Room { Id = 1, Name = "L1P1", FType = 1 };
+Console.WriteLine("=== KIỂM TRA SEED PRODUCTS MẶC ĐỊNH ===");
 
-var airConType = new RoomType
+var services = new ServiceCollection();
+services.AddApplication();
+services.AddInfrastructure(dbPath);
+
+using var serviceProvider = services.BuildServiceProvider(
+    new ServiceProviderOptions
+    {
+        ValidateScopes = true,
+        ValidateOnBuild = true
+    });
+
+var initializer = serviceProvider.GetRequiredService<DatabaseInitializer>();
+var productService = serviceProvider.GetRequiredService<IProductService>();
+var bookingService = serviceProvider.GetRequiredService<IBookingService>();
+
+await initializer.InitializeAsync();
+
+var units = await productService.GetUnitsAsync();
+var allProducts = await productService.GetListAsync(null);
+var bookingProducts = await bookingService.GetAvailableServiceProductsAsync();
+
+Console.WriteLine($"Đơn vị tính ({units.Count}): {string.Join(", ", units.Select(u => u.Name))}");
+Console.WriteLine($"Tổng dịch vụ trong Setup: {allProducts.Count} | Hiển thị khi Đặt phòng: {bookingProducts.Count}");
+
+foreach (var p in bookingProducts)
 {
-    Id = 1,
-    Name = "Phòng Lạnh",
-    FirstTime = 80_000m,
-    NextHour = 20_000m,
-    FullDay = 120_000m,
-    FullDayDoi = 250_000m,
-    SurchargeHour = 20_000m,
-    SurchargeHourDoi = 25_000m,
-    RoundingTime = 31
-};
+    Console.WriteLine($"  - [{p.Id}] {p.Name} | {p.PriceOutputText} ({p.UnitName})");
+}
 
-var fanType = new RoomType
+if (bookingProducts.Count < 13)
 {
-    Id = 2,
-    Name = "Phòng Quạt",
-    FirstTime = 80_000m,
-    NextHour = 10_000m,
-    FullDay = 110_000m,
-    FullDayDoi = 250_000m,
-    SurchargeHour = 20_000m,
-    SurchargeHourDoi = 25_000m,
-    RoundingTime = 31
-};
-
-var checkIn = new DateTime(2026, 12, 13, 10, 0, 0);
-var checkOut3h = new DateTime(2026, 12, 13, 13, 0, 0);
-
-var (_, _, airConDetails) = BookingPricingCalculator.CalculateHourlyCheckout(
-    singleRoom, airConType, checkIn, checkOut3h, Array.Empty<BookingBillDetailDraftDto>(), hourlyProduct);
-var airConTotal = airConDetails.Sum(d => d.Total);
-
-var (_, _, fanDetails) = BookingPricingCalculator.CalculateHourlyCheckout(
-    singleRoom, fanType, checkIn, checkOut3h, Array.Empty<BookingBillDetailDraftDto>(), hourlyProduct);
-var fanTotal = fanDetails.Sum(d => d.Total);
-
-Console.WriteLine($"Thuê 3 tiếng Phòng Lạnh (80k + 2*20k): {airConTotal:N0} đ");
-Console.WriteLine($"Thuê 3 tiếng Phòng Quạt (80k + 2*10k): {fanTotal:N0} đ");
-
-if (airConTotal != 120_000m || fanTotal != 100_000m)
-{
-    Console.Error.WriteLine("KIỂM TRA CÔNG THỨC THẤT BẠI!");
+    Console.Error.WriteLine("KIỂM TRA SEED PRODUCTS THẤT BẠI!");
     return 1;
 }
 
-Console.WriteLine("KẾT QUẢ: Công thức tính giờ tiếp theo theo NextHour chính xác!");
+Console.WriteLine("KẾT QUẢ: Nạp sẵn danh sách dịch vụ mặc định THÀNH CÔNG!");
 return 0;
