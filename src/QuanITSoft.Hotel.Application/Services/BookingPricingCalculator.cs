@@ -5,7 +5,7 @@ namespace QuanITSoft.Hotel.Application.Services;
 
 /// <summary>
 /// Công thức tính tiền giờ và qua đêm bám sát nghiệp vụ Nhà Nghỉ Lê Vân.
-/// Độc lập hoàn toàn với Database để có thể tái sử dụng cho cả Desktop và Web.
+/// Độc lập hoàn toàn với Database để có thể tái sử dụng cho cả Desktop và Web.ok
 /// </summary>
 public static class BookingPricingCalculator
 {
